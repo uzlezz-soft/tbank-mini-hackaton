@@ -2,6 +2,11 @@ using FluentValidation;
 
 namespace Backend.Modules.Pets.Features;
 
+internal static class PetSpecies
+{
+    public static readonly string[] All = ["cat", "dog", "rabbit", "rodent", "bird", "reptile", "other"];
+}
+
 internal sealed record PetInput(string? Name, string? Species, int? AgeMonths, string? Description,
     string[]? Photos, Guid? ShelterId, string? Sex, string? Breed = null, decimal? WeightKg = null,
     string[]? Traits = null, string[]? Care = null)
@@ -28,7 +33,7 @@ internal sealed class PetInputValidator : AbstractValidator<PetInput>
     {
         RuleFor(x => x.Name).Must(name => !string.IsNullOrWhiteSpace(name) && name.Length <= 50)
             .WithMessage("Введите имя до 50 символов.");
-        RuleFor(x => x.Species).Must(value => value is "cat" or "dog" or "other").WithMessage("Выберите вид питомца.");
+        RuleFor(x => x.Species).Must(value => value != null && PetSpecies.All.Contains(value)).WithMessage("Выберите вид питомца.");
         RuleFor(x => x.Sex).Must(value => value is "male" or "female").WithMessage("Выберите пол питомца.");
         RuleFor(x => x.Breed).Must(value => value?.Trim().Length is null or <= 50).WithMessage("Не более 50 символов.");
         RuleFor(x => x.WeightKg).Must(value => value is null or > 0 and <= 200).WithMessage("Укажите вес больше 0 и до 200 кг.");

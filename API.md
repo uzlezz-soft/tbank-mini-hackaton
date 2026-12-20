@@ -7,7 +7,7 @@ REST + JSON, все пути под `/api`. Авторизация — суще�
 
 - Поля в camelCase, `id` — GUID, даты — ISO 8601 в UTC (`2026-12-20T09:30:00Z`).
 - Деньги — целые рубли (`int`), без копеек и дробей.
-- Перечисления — строки: `species` = `cat` | `dog` | `other`, `sex` = `male` | `female`,
+- Перечисления — строки: `species` = `cat` | `dog` | `rabbit` | `rodent` | `bird` | `reptile` | `other`, `sex` = `male` | `female`,
   `category` = `food` | `treatment` | `other`.
 - Ошибки валидации — 400 в формате `ValidationProblem`:
   `{ "title": "...", "status": 400, "errors": { "name": ["..."] } }`.

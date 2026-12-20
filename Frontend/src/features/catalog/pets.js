@@ -6,7 +6,7 @@ export const ageRanges = [
   { id: 'adult', label: '4 года и старше', min: 48 },
 ]
 
-export const speciesPlural = { cat: 'Кошки', dog: 'Собаки', other: 'Другие' }
+export const speciesPlural = { cat: 'Кошки', dog: 'Собаки', rabbit: 'Кролики', rodent: 'Грызуны', bird: 'Птицы', reptile: 'Рептилии', other: 'Другие' }
 
 export const noFilters = { city: '', species: '', sex: '', age: '', liked: '', q: '' }
 
