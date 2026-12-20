@@ -15,7 +15,6 @@ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12
 bolt:'M14 2 4 14h7l-1 8 10-12h-7Z',
 health:'M12 22 3 13Q-2 7 4 3q4-2 8 3 4-5 8-3 6 4 1 10ZM2 12h6l2-3 3 6 2-3h7',
 give:'M15 11l-5-5C8 2 13 0 15 3c2-3 7-1 5 3ZM2 12h4v9H2ZM6 13h5l4 3h4q4-3 3 0l-7 5H6m5-5h4',
-save:'M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z',
 camera:'M2 7h5l2-3h6l2 3h5v14H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
 }
 function icon(k){
@@ -29,8 +28,8 @@ const pets=[
 ['Чип','2 года','Вельш-корги','Гродно','12 кг','Чип обожает носиться по траве и искать спрятанные лакомства. Рад каждому гостю и всегда готов к прогулке.','Общительный','Бодрый','Добрый'],
 ['Ириска','5 месяцев','Домашняя кошка','Минск','2 кг','Ириска охотится за шуршащими фантиками и засыпает на руках. Привыкла к лотку и когтеточке.','Смелая','Игривая','Ласковая']
 ].map(([name,age,breed,city,weight,story,...traits],id)=>({name,age,breed,city,weight,story,traits,id,dog:id%2===0,male:[0,1,4].includes(id)}))
-const main=document.querySelector('main'),modal=document.querySelector('dialog'),saved=new Set()
-let tab=0,index=0,kind='',city='',sex='',favorites=false
+const main=document.querySelector('main'),modal=document.querySelector('dialog'),liked=new Set()
+let tab=0,index=0,kind='',city='',sex='',onlyLiked=false,query=''
 const btn=(action,label,cls='')=>`<button type="button" class="${cls}" onclick="${action}">${label}</button>`
 const round=(action,k,title,cls='')=>`<button aria-label="${title}" title="${title}" class="round ${cls}" onclick="${action}">${icon(k)}</button>`
 const field=(label,value='',type='text')=>`<label>${label}<input type="${type}" value="${value}" autocomplete="off"></label>`
@@ -39,8 +38,8 @@ return `<label>${label}<select id="${id}">${values.map(v=>`<option ${v===value?'
 }
 const gender=p=>p.male?'Мальчик':'Девочка'
 const species=p=>p.dog?'Собаки':'Кошки'
-function list(){return pets.filter(p=>(!kind||species(p)===kind)&&(!city||city===p.city)&&(!sex||gender(p)===sex)&&(!favorites||saved.has(p.id)))}
-function go(t){tab=t;modal.close();render();scrollTo(0,0)}
+function list(){return matchingPets(pets,tab===1?query:'',liked,onlyLiked).filter(p=>(!kind||species(p)===kind)&&(!city||city===p.city)&&(!sex||gender(p)===sex))}
+function go(t){clearPhotos();tab=t;modal.close();render();scrollTo(0,0)}
 function step(n){
 const a=list()
 index=a[(a.indexOf(pets[index])+n+a.length)%a.length].id
@@ -48,13 +47,16 @@ go(0)
 }
 function photo(p,small=false){
 return `<div class="photo" style="--x:${p.id%3*50}%;--y:${p.id>2?100:0}%">
-${small?'':round('toggleSave('+p.id+')','save',saved.has(p.id)?'Убрать из избранного':'В избранное',saved.has(p.id)?'marked':'')}
+${small?'':round('toggleLike('+p.id+')','heart',liked.has(p.id)?'Убрать лайк':'Поставить лайк',liked.has(p.id)?'marked':'')}
 <div class="caption"><strong>${p.name}<i class="${p.male?'blue':'pink'}">${icon(p.male?'male':'female')}</i></strong>
 <div>${icon('pin')}${p.city} <b>·</b> ${p.age}</div></div></div>`
 }
-function toggleSave(id){if(saved.has(id))saved.delete(id);else saved.add(id);render()}
+function toggleLike(id){if(liked.has(id))liked.delete(id);else liked.add(id);render()}
+function careFor(p){
+const end=p.male?'':'а'
+return ['Привит'+end,p.id===5?'Осмотрена врачом':p.male?'Кастрирован':'Стерилизована',p.dog?'Приучен'+end+' к выгулу':'Знает лоток']
+}
 function profile(p){
-let end=p.male?'':'а'
 return `<div class="profile">
 ${photo(p)}
 <div class="details">
@@ -62,44 +64,136 @@ ${photo(p)}
 <div class="facts">${[['Порода',p.breed],['Пол',gender(p)],['Вес',p.weight]].map(([k,v])=>`<div><small>${k}</small>${v}</div>`).join('')}</div>
 <p>${p.story}</p></section>
 <section><h2>${icon('sun')}Характер</h2><div class="tags">${p.traits.map((t,i)=>`<span>${icon(['sun','bolt','heart'][i])}${t}</span>`).join('')}</div></section>
-<section><h2>${icon('health')}Здоровье и уход</h2><div class="care">${['Привит'+end,p.id===5?'Осмотрена врачом':p.male?'Кастрирован':'Стерилизована',p.dog?'Приучен'+end+' к выгулу':'Знает лоток'].map(t=>`<span>${icon('check')}${t}</span>`).join('')}</div></section>
+<section><h2>${icon('health')}Здоровье и уход</h2><div class="care">${careFor(p).map(t=>`<span>${icon('check')}${t}</span>`).join('')}</div></section>
 <div class="actions">${btn('adopt()',icon('home')+'Забрать домой','primary')}${btn('donate()',icon('give')+'Пожертвовать','secondary')}</div>
 </div></div>`
+}
+function catalog(a){
+  if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
+  return '<div class="grid">'+(tab===2?pets.slice(1,4):a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
 function render(){
 let a=list()
 if(!a.includes(pets[index])&&a.length)index=a[0].id
-document.querySelector('header').innerHTML=`<div>${btn('go(0)',icon('paw')+'Лапки','logo')}<aside>${btn('filters(true)',icon('pin')+(city||'Все города')+icon('down'))}${btn('go(3)','<i>АК</i> Анна '+icon('down'),'account')}</aside></div>`
-document.querySelector('nav').innerHTML=[['heart','Подбор'],['search','Поиск'],['paw','Мои питомцы'],['user','Аккаунт']].map(([k,v],i)=>btn('go('+i+')',icon(k)+v,i===tab?'active':'')).join('')
-let tools=tab<2?btn('filters()',icon('filter')+'Фильтры'+(kind||city||sex?' •':''),'outline'):tab===2?btn('edit()',icon('plus')+'Добавить питомца','primary'):''
+document.querySelector('header').innerHTML=`<div>${btn('go(0)',icon('paw')+'Лапки','logo')}<aside>${(tab===4?'':btn('filters(true)',icon('pin')+(city||'Все города')+icon('down')))}${btn('go(3)','<i>АК</i> Анна '+icon('down'),'account')}</aside></div>`
+document.querySelector('nav').innerHTML=[['heart','Подбор'],['search','Поиск'],['paw','Мои питомцы'],['user','Аккаунт']].map(([k,v],i)=>btn('go('+i+')',icon(k)+v,i===(tab===4?2:tab)?'active':'')).join('')
+let tools=tab<2?btn('filters()',icon('filter')+'Фильтры'+(kind||city||sex||onlyLiked?' •':''),'outline'):tab===2?btn('edit()',icon('plus')+'Добавить питомца','primary'):''
 let title=['Подбор питомца','Поиск питомца','Мои питомцы','Аккаунт'][tab]
 let html=`<div class="heading"><h1>${title}</h1>${tools}</div>`
-if(tab===1)html+='<div class="switch">'+btn('favorites=false;render()','Все питомцы',favorites?'':'active')+btn('favorites=true;render()',icon('save')+'Избранное',favorites?'active':'')+'</div>'
-if(tab<2&&!a.length)html+='<section>Здесь пока нет питомцев. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
-else if(!tab)html+=`<article>${profile(pets[index])}${a.length>1?round('step(-1)','left','Предыдущий питомец','prev')+round('step(1)','right','Следующий питомец','next'):''}</article><div class="dots">${a.map(p=>`<button aria-label="${p.name}" onclick="index=${p.id};go(0)" class="${p.id===index?'current':''}"></button>`).join('')}</div>`
-else if(tab<3)html+='<div class="grid">'+(tab===2?pets.slice(1,4):a).map(p=>`<div>${btn('resetFilters('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
-else html+=`<section class="form"><h2>${icon('user')}Личные данные</h2>${field('ФИО','Ковалёва Анна Сергеевна')}${field('Логин','anna_k')}${field('Телефон','+375 (__) ___-__-__','tel')}${field('Электронная почта','anna@example.com','email')}<div class="actions">${btn('password()','Изменить пароль','secondary')}${btn('demo()','Сохранить','primary')}</div></section>`
-main.innerHTML=html
+if(tab===1)html+=`<label class="search">${icon('search')}<input type="search" aria-label="Поиск по кличке или породе" placeholder="Кличка или порода" oninput="searchPets(this.value)"></label>`
+if(tab<2&&onlyLiked)html+=btn('onlyLiked=false;render()',icon('heart')+'Понравившиеся мне'+icon('close'),'liked')
+if(tab===4){
+  main.innerHTML=editor(pets[editing])
+  drawPhotos()
+  return
 }
-function resetFilters(id){kind=city=sex='';favorites=false;if(id!==undefined){index=id;go(0)}else{modal.close();render()}}
+if(tab===1)html+='<div id="results">'
+if(!tab&&!a.length)html+=catalog(a)
+else if(!tab)html+=`<article>${profile(pets[index])}${a.length>1?round('step(-1)','left','Предыдущий питомец','prev')+round('step(1)','right','Следующий питомец','next'):''}</article><div class="dots">${a.map(p=>`<button aria-label="${p.name}" onclick="index=${p.id};go(0)" class="${p.id===index?'current':''}"></button>`).join('')}</div>`
+else if(tab<3)html+=catalog(a)
+else html+=`<section class="form"><h2>${icon('user')}Личные данные</h2>${field('ФИО','Ковалёва Анна Сергеевна')}${field('Логин','anna_k')}${field('Телефон','+375 (__) ___-__-__','tel')}${field('Электронная почта','anna@example.com','email')}<div class="actions">${btn('password()','Изменить пароль','secondary')}${btn('demo()','Сохранить','primary')}</div></section>`
+if(tab===1)html+='</div>'
+main.innerHTML=html
+if(tab===1)main.querySelector("input").value=query
+}
+function openPet(id){
+  if(tab===2)resetFilters()
+  index=id
+  go(0)
+}
+function searchPets(value){
+  query=value
+  main.querySelector('#results').innerHTML=catalog(list())
+}
+function resetFilters(){kind=city=sex=query='';onlyLiked=false;modal.close();render()}
 function show(title,body,action='demo()',label='Сохранить'){
 modal.innerHTML='<h2>'+title+round('modal.close()','close','Закрыть')+'</h2>'+body+btn(action,label,'primary wide')
 if(!modal.open)modal.showModal()
 }
 function filters(locationOnly=false){
-show(locationOnly?'Город':'Фильтры',select('Город','city',['Все города','Минск','Брест','Гродно'],city)+(locationOnly?'':select('Вид питомца','kind',['Все','Собаки','Кошки'],kind)+select('Пол','sex',['Любой','Мальчик','Девочка'],sex)+btn('resetFilters()','Сбросить фильтры','secondary')),'applyFilters()','Применить')
+if(tab===4)return
+show(locationOnly?'Город':'Фильтры',select('Город','city',['Все города','Минск','Брест','Гродно'],city)+(locationOnly?'':select('Вид питомца','kind',['Все','Собаки','Кошки'],kind)+select('Пол','sex',['Любой','Мальчик','Девочка'],sex)+`<label class="only"><input type="checkbox" id="only" ${onlyLiked?'checked':''}>${icon('heart')} Только понравившиеся мне</label>`+btn('resetFilters()','Сбросить фильтры','secondary')),'applyFilters()','Применить')
 }
 function applyFilters(){
 const value=id=>{let s=modal.querySelector('#'+id);return s.selectedIndex?s.value:''}
 city=value('city')
-if(modal.querySelector('#kind')){kind=value('kind');sex=value('sex')}
+if(modal.querySelector('#kind')){kind=value('kind');sex=value('sex');onlyLiked=modal.querySelector('#only').checked}
 go(tab)
 }
+let editing, current=0
+const photos=[]
+function clearPhotos(){
+  for(const url of photos)if(url)URL.revokeObjectURL(url)
+  photos.length=0
+  current=0
+}
 function edit(id){
-let p=pets[id]
-show(p?'Редактировать анкету':'Добавить питомца',`<label class="upload">${icon('camera')}${p?'Заменить':'Добавить'} фото<input type="file" accept="image/*"></label>
-${field('Кличка',p?.name)}<div class="pair">${select('Вид','type',['Собака','Кошка'],p?.dog?'Собака':'Кошка')}${select('Пол','gender',['Мальчик','Девочка'],p&&gender(p))}</div>
-${field('Порода',p?.breed)}<div class="pair">${field('Возраст',p?.age)}${field('Вес',p?.weight)}</div>${field('Город',p?.city)}${field('Характер',p?.traits.join(', '))}${field('Здоровье и уход',p?Array.from(new DOMParser().parseFromString(profile(p),'text/html').querySelectorAll('.care span'),s=>s.textContent).join(', '):'')}<label>О питомце<textarea>${p?.story||''}</textarea></label>`)
+  clearPhotos()
+  editing=id
+  if(id!==undefined)photos.push(null)
+  tab=4
+  render()
+  scrollTo(0,0)
+}
+function editor(p){
+  return `<div class="heading"><h1>${p?'Редактировать анкету':'Добавить питомца'}</h1>
+  ${btn('go(2)',icon('left')+'Мои питомцы','outline')}</div>
+  <div class="profile editor">
+    <div class="photo">
+      <div id="gallery"></div>
+      <input hidden type="file" accept="image/*" id="files" onchange="pickPhotos(this)">
+      <div class="caption">${field('Кличка',p?.name)}
+        <div class="pair">${field('Город',p?.city)}${field('Возраст',p?.age)}</div>
+      </div>
+    </div>
+    <div class="details">
+      <section><h2>${icon('paw')}О питомце</h2>
+      <div class="pair">${select('Вид','type',['Собака','Кошка'],p&&!p.dog?'Кошка':'Собака')}${field('Порода',p?.breed)}
+      ${select('Пол','gender',['Мальчик','Девочка'],p&&gender(p))}${field('Вес',p?.weight)}</div>
+      <label>История питомца<textarea placeholder="Расскажите о привычках питомца">${p?.story||''}</textarea></label></section>
+      <section><h2>${icon('sun')}Характер</h2>${field('Черты характера',p?.traits.join(', '))}</section>
+      <section><h2>${icon('health')}Здоровье и уход</h2>${field('Прививки и особенности ухода',p&&careFor(p).join(', '))}</section>
+      <div class="actions">${btn('demo()',icon('check')+'Сохранить','primary')}${btn('go(2)','Отмена','secondary')}</div>
+    </div>
+  </div>`
+}
+function choosePhotos(multiple){
+  const files=document.getElementById('files')
+  files.multiple=multiple
+  files.click()
+}
+function pickPhotos(input){
+  const urls=Array.from(input.files).filter(file=>file.type.startsWith('image/')).map(file=>URL.createObjectURL(file))
+  if(!urls.length)return
+  if(input.multiple){
+    current=photos.length
+    photos.push(...urls)
+  }else{
+    if(photos[current])URL.revokeObjectURL(photos[current])
+    photos[current]=urls[0]
+  }
+  input.value=''
+  drawPhotos()
+}
+function deletePhoto(){
+  if(photos[current])URL.revokeObjectURL(photos[current])
+  photos.splice(current,1)
+  current=Math.max(0,current-1)
+  drawPhotos()
+}
+function drawPhotos(){
+  const gallery=document.getElementById('gallery')
+  if(!photos.length){
+    gallery.innerHTML=btn('choosePhotos(true)',icon('camera')+'Добавить фото','empty')
+    return
+  }
+  gallery.innerHTML=(photos[current]?`<img alt="Фото питомца" src="${photos[current]}">`:photo(pets[editing],true))+
+    `<div class="photoTools">${round('choosePhotos(true)','plus','Добавить фото')}${round('choosePhotos(false)','camera','Заменить фото')}${round('deletePhoto()','trash','Удалить фото')}</div>`+
+    (photos.length>1?`<div class="pager">${round('current--;drawPhotos()','left','Назад')}${current+1} / ${photos.length}${round('current++;drawPhotos()','right','Вперёд')}</div>`:'')
+  if(photos.length>1){
+    gallery.querySelector('.pager button:first-child').disabled=current===0
+    gallery.querySelector('.pager button:last-child').disabled=current===photos.length-1
+  }
 }
 function removePet(id){show('Удалить анкету?','Питомец «'+pets[id].name+'» исчезнет из каталога.','demo()','Удалить')}
 function password(){show('Изменить пароль','<p>Макет. Используйте вымышленные данные.</p>'+['Текущий пароль','Новый пароль','Повторите пароль'].map(v=>field(v,'','password')).join(''))}
