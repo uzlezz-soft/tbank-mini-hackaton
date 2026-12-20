@@ -2,7 +2,7 @@ export const speciesLabels = { cat: 'Кошка', dog: 'Собака', other: '�
 
 export const sexLabels = { male: 'Мальчик', female: 'Девочка' }
 
-function plural(n, one, few, many) {
+export function plural(n, one, few, many) {
   const mod10 = n % 10
   const mod100 = n % 100
   if (mod10 === 1 && mod100 !== 11) return one

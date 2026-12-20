@@ -13,6 +13,7 @@ test('toPetRequest combines age, splits lists and nulls empty optional fields', 
   })
   assert.equal(toPetRequest({ ...emptyPet, weightKg: '4.5' }).weightKg, 4.5)
   assert.equal(toPetRequest(emptyPet).ageMonths, 0)
+  assert.equal(toPetRequest(emptyPet).shelterId, null)
 })
 
 test('toPetForm round-trips a saved pet back to the same request', () => {

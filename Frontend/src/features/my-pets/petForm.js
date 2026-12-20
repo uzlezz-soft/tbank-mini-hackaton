@@ -36,6 +36,6 @@ export function toPetRequest(form) {
     traits: splitList(form.traits),
     care: splitList(form.care),
     photos: form.photos,
-    shelterId: form.shelterId,
+    shelterId: form.shelterId || null,
   }
 }

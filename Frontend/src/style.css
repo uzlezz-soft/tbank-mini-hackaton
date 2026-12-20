@@ -56,7 +56,7 @@ article, .photo { position: relative; }
 .photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 54%, #081d1230 67%, #061a12cf); }
 .profile > .photo { min-height: clamp(515px, 64vh, 626px); }
 .caption { position: absolute; left: 7%; bottom: 5%; right: 7%; color: white; text-align: left; }
-.caption strong { font-size: 40px; line-height: 1.25; gap: 12px; letter-spacing: -.8px; }
+.caption strong { font-weight: 700; font-size: 40px; line-height: 1.25; gap: 12px; letter-spacing: -.8px; }
 .caption div { gap: 7px; margin-top: 8px; font-size: 17px; font-weight: 500; }
 .caption b { margin: 0 3px; }
 .sex { display: inline-grid; place-items: center; border-radius: 50%; width: 29px; height: 29px; }

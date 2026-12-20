@@ -13,7 +13,7 @@ export default function PetProfile({ pet, user, saved, onSave, onDonate, onAdopt
   const facts = [
     ['Порода', pet.breed ?? speciesLabels[pet.species]],
     ['Пол', sexLabels[pet.sex] ?? '—'],
-    ['Вес', pet.weightKg ? `${pet.weightKg} кг` : '—'],
+    ['Вес', pet.weightKg ? `${pet.weightKg.toLocaleString('ru-RU')} кг` : '—'],
   ]
 
   return (

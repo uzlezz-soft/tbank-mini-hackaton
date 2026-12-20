@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../shared/Icon.jsx'
+import { plural } from '../../shared/pets.js'
 import { fetchReport } from './api.js'
 import ExpenseDialog from './ExpenseDialog.jsx'
 import { barShares, categoryLabels, formatDate, formatRub } from './report.js'
@@ -57,7 +58,7 @@ export default function Report({ user, onDonate }) {
     <>
       {heading}
       <div className="stats">
-        <section className="card"><small>Собрано</small><b>{formatRub(report.raised)}</b><span>{report.donationsCount} пожертвований</span></section>
+        <section className="card"><small>Собрано</small><b>{formatRub(report.raised)}</b><span>{report.donationsCount} {plural(report.donationsCount, 'пожертвование', 'пожертвования', 'пожертвований')}</span></section>
         <section className="card"><small>Потрачено</small><b>{formatRub(report.spent)}</b><span>на корм, лечение и другое</span></section>
         <section className="card">
           <small>Остаток</small>

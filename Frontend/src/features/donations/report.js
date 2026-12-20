@@ -1,6 +1,6 @@
 export const categoryLabels = { food: 'Корм', treatment: 'Лечение', other: 'Другое' }
 
-export const formatRub = amount => `${amount.toLocaleString('ru-RU')} ₽`
+export const formatRub = amount => `${amount < 0 ? '−' : ''}${Math.abs(amount).toLocaleString('ru-RU')} ₽`
 
 export const formatDate = iso => new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
