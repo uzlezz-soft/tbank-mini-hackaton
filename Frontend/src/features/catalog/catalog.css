@@ -1,0 +1,31 @@
+.catalog { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.catalog-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; justify-content: space-between; margin-bottom: 1.5rem; }
+.catalog-header small { letter-spacing: .12em; font-weight: 700; color: var(--muted); }
+.catalog-header h1 { margin: .2rem 0 0; font-size: 2rem; line-height: 1.1; }
+.catalog-status { color: var(--muted); }
+
+.filters { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
+
+.pets { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; }
+.pet-card { background: var(--card); border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgb(25 34 52 / .08); }
+.pet-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--soft); }
+.pet-card-body { display: grid; gap: .35rem; padding: .9rem 1rem 1.1rem; }
+.pet-card h2 { margin: 0; font-size: 1.2rem; }
+.pet-card p { margin: 0; }
+.pet-meta, .pet-shelter { color: var(--muted); font-size: .9rem; }
+.pet-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pet-interest { justify-self: start; padding: .1rem .5rem; border-radius: .4rem; background: var(--accent); font-size: .8rem; }
+
+.pet-form { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 1rem; background: var(--card); }
+.pet-form h2 { grid-column: 1 / -1; margin: 0; }
+.pet-form .wide { grid-column: 1 / -1; margin: 0; }
+.pet-form fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; padding: 0; border: 0; }
+.pet-form legend { padding: 0; margin-bottom: .3rem; font-size: .9rem; color: var(--muted); }
+.pet-form fieldset .field-error { grid-column: 1 / -1; }
+.field-error { color: var(--danger); }
+.form-actions { display: flex; gap: .5rem; }
+
+@media (max-width: 40rem) {
+  .filters, .pet-form { grid-template-columns: 1fr; }
+  .catalog-header h1 { font-size: 1.6rem; }
+}
