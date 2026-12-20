@@ -114,7 +114,6 @@ export default function Catalog({ view, filters, currentId, user, onFilters, onF
             </button>
             <div className="tile-text">
               <p>{pet.description}</p>
-              <small>{pet.shelter.name}</small>
             </div>
           </li>
         ))}

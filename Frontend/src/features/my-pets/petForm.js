@@ -1,8 +1,8 @@
-export const petFields = ['name', 'species', 'sex', 'breed', 'ageMonths', 'weightKg', 'description', 'traits', 'care', 'photos', 'shelterId']
+export const petFields = ['name', 'species', 'sex', 'breed', 'ageMonths', 'weightKg', 'description', 'traits', 'care', 'photos']
 
 export const emptyPet = {
   name: '', species: 'cat', sex: 'male', breed: '', years: '', months: '', weightKg: '',
-  shelterId: '', traits: '', care: '', description: '', photos: [],
+  traits: '', care: '', description: '', photos: [],
 }
 
 export function toPetForm(pet) {
@@ -14,7 +14,6 @@ export function toPetForm(pet) {
     years: String(Math.floor(pet.ageMonths / 12)),
     months: String(pet.ageMonths % 12),
     weightKg: pet.weightKg == null ? '' : String(pet.weightKg),
-    shelterId: pet.shelter.id,
     traits: (pet.traits ?? []).join(', '),
     care: (pet.care ?? []).join(', '),
     description: pet.description,
@@ -36,6 +35,5 @@ export function toPetRequest(form) {
     traits: splitList(form.traits),
     care: splitList(form.care),
     photos: form.photos,
-    shelterId: form.shelterId || null,
   }
 }

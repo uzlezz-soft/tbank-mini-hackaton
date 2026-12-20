@@ -11,7 +11,7 @@ internal static class UpdatePet
         public Validator(PetsDb db)
         {
             Include(new PetInputValidator());
-            RuleFor(x => x.ShelterId).MustAsync((id, ct) => db.Shelters.AnyAsync(s => s.Id == id, ct))
+            RuleFor(x => x.ShelterId).MustAsync(async (id, ct) => id is null || await db.Shelters.AnyAsync(s => s.Id == id, ct))
                 .WithMessage("Выберите существующий приют.");
         }
     }

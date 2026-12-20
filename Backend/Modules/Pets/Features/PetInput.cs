@@ -23,7 +23,7 @@ internal sealed record PetInput(string? Name, string? Species, int? AgeMonths, s
         pet.AgeMonths = AgeMonths!.Value;
         pet.Description = Description!.Trim();
         pet.Photos = Photos!;
-        pet.ShelterId = ShelterId!.Value;
+        if (ShelterId is { } shelterId) pet.ShelterId = shelterId;
     }
 }
 

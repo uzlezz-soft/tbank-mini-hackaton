@@ -11,7 +11,7 @@ internal static class CreatePet
         public Validator(PetsDb db)
         {
             Include(new PetInputValidator());
-            RuleFor(x => x.ShelterId).MustAsync((id, ct) => db.Shelters.AnyAsync(s => s.Id == id, ct))
+            RuleFor(x => x.ShelterId).MustAsync(async (id, ct) => id is null || await db.Shelters.AnyAsync(s => s.Id == id, ct))
                 .WithMessage("Выберите существующий приют.");
         }
     }
@@ -24,7 +24,12 @@ internal static class CreatePet
         var validation = await new Validator(db).ValidateAsync(input, ct);
         if (!validation.IsValid) return Results.ValidationProblem(validation.FieldErrors());
 
-        var pet = new Pet { AuthorId = user.AccountId(), CreatedAt = clock.GetUtcNow().UtcDateTime };
+        var pet = new Pet
+        {
+            AuthorId = user.AccountId(),
+            CreatedAt = clock.GetUtcNow().UtcDateTime,
+            ShelterId = await db.Shelters.OrderBy(s => s.Name).Select(s => s.Id).FirstAsync(ct),
+        };
         input.ApplyTo(pet);
         db.Pets.Add(pet);
         await db.SaveChangesAsync(ct);

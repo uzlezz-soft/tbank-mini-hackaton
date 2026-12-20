@@ -18,7 +18,7 @@ function Round({ icon, label, ...props }) {
   return <button type="button" className="round" aria-label={label} title={label} {...props}><Icon name={icon} /></button>
 }
 
-export default function PetEditor({ id, shelters, onDone }) {
+export default function PetEditor({ id, onDone }) {
   const form = useForm(emptyPet, petFields)
   const [loading, setLoading] = useState(Boolean(id))
   const [loadFailed, setLoadFailed] = useState(false)
@@ -72,7 +72,7 @@ export default function PetEditor({ id, shelters, onDone }) {
 
   async function submit(event) {
     event.preventDefault()
-    const outcome = await form.submit(() => savePet(id, toPetRequest({ ...form.values, shelterId: form.values.shelterId || shelters[0]?.id })))
+    const outcome = await form.submit(() => savePet(id, toPetRequest(form.values)))
     if (outcome.ok) onDone()
   }
 

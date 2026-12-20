@@ -27,7 +27,7 @@ export default function AdoptDialog({ pet, user, onDone, onClose }) {
   if (sent) {
     return (
       <Modal title="Заявка отправлена" onClose={onClose}>
-        <p>Волонтёр приюта «{pet.shelter.name.replace(/^Приют\s+/, '').replace(/^«|»$/g, '')}» свяжется с вами, чтобы договориться о знакомстве с питомцем по имени {pet.name}.</p>
+        <p>Волонтёр свяжется с вами, чтобы договориться о знакомстве с питомцем по имени {pet.name}.</p>
         <button className="primary wide" onClick={onClose}>Понятно</button>
       </Modal>
     )

@@ -105,7 +105,7 @@ export default function App() {
         onOpen={petId => navigate(`/pets/${petId}`)} onResponses={petId => navigate(`/responses?pet=${petId}`)} />
     )
   } else if (page === 'editor') {
-    content = <PetEditor key={id ?? 'new'} id={id} shelters={shelters} onDone={() => navigate('/my-pets')} />
+    content = <PetEditor key={id ?? 'new'} id={id} onDone={() => navigate('/my-pets')} />
   } else if (page === 'responses') {
     content = (
       <Responses petId={new URLSearchParams(place.search).get('pet')}
