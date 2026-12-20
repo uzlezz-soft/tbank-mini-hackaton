@@ -2,9 +2,9 @@
 :root{--green:#108659;--ink:#19392f;--line:#e1ebe4;--light:#e3f6eb;--shadow:0 4px 16px #163c2810}
 body{margin:0;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at left 35%,#e6f6e8,transparent 48%),radial-gradient(ellipse at right bottom,#e2f5eb,transparent 52%),#f7faf4;background-attachment:fixed;min-height:100vh}
 button,select,input,textarea{font:inherit;color:inherit}
-button,.upload{cursor:pointer;transition:.18s}
+button{cursor:pointer;transition:.18s}
 button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;border-radius:30px;padding:11px 18px;white-space:nowrap}
-button:hover,.upload:hover{filter:brightness(.96);transform:translateY(-2px);color:var(--green)}
+button:hover:hover{filter:brightness(.96);transform:translateY(-2px);color:var(--green)}
 svg{width:21px;height:21px;flex:none}
 header,nav{background:#fff;border-bottom:1px solid var(--line)}
 header>div,.heading,aside,nav,footer,.actions,.tags,.care,span,.caption div,strong,h2,.facts,.switch,.dots{display:flex;align-items:center}
@@ -69,7 +69,11 @@ span svg{width:17px;height:17px}
 .dots{justify-content:center;gap:7px;margin-top:18px}
 .dots button{background:#c9dbce;width:8px;height:8px;padding:0}
 .dots .current{background:var(--green);width:23px}
-nav{position:fixed;bottom:0;width:100%;justify-content:center;gap:clamp(12px,5vw,95px);height:80px;box-shadow:0 -4px 22px #183d2609;border-top:1px solid var(--line);color:#63776e;z-index:2}
+body{--rail:222px;--top:76px;padding-left:var(--rail)}
+header{margin-left:calc(-1 * var(--rail));position:sticky;top:0;z-index:5}
+header>div{max-width:none;padding:0 32px;height:var(--top)}
+nav{position:fixed;inset:var(--top) auto 0 0;width:var(--rail);padding:32px 15px;flex-direction:column;align-items:stretch;gap:10px;color:#526b60;border-right:1px solid var(--line);overflow:auto}
+nav button{justify-content:flex-start;gap:13px;border-radius:15px}
 nav button{padding:12px 23px}
 nav svg{width:24px;height:24px}
 .active{color:var(--green);background:var(--light)}
@@ -87,22 +91,19 @@ dialog::backdrop{background:#12292077;backdrop-filter:blur(4px)}
 dialog h2{justify-content:space-between}
 dialog .round{width:36px;height:36px;flex:none}
 label{display:block;min-width:0;font-size:14px;font-weight:600;margin:0 0 14px}
-input,select,textarea,.upload{display:block;width:100%;padding:11px 14px;margin-top:5px;border:1px solid #ceded4;border-radius:13px;background:#fbfdfb;font-size:16px;font-weight:400}
+input,select,textarea{display:block;width:100%;padding:11px 14px;margin-top:5px;border:1px solid #ceded4;border-radius:13px;background:#fbfdfb;font-size:16px;font-weight:400}
 textarea{min-height:115px;resize:vertical}
-.upload{border:dashed 1px var(--green);color:var(--green);text-align:center}
-.upload svg{vertical-align:middle;margin-right:8px}
-.upload input{font-size:13px;border:none}
 .wide{width:100%;margin-top:16px}
 dialog p{margin-bottom:15px}
 @media(min-width:901px) and (max-height:840px){
 header>div{height:62px}main{padding-top:18px;width:min(910px,calc(100% - 150px))}.heading{margin-bottom:15px}h1{font-size:28px}
 .details{gap:12px;grid-template-rows:auto auto auto 50px}.details section{padding:16px 21px}h2{margin-bottom:12px}.facts{padding-bottom:10px;margin-bottom:10px}
-.profile>.photo{min-height:490px}.dots{margin-top:12px}nav{height:66px}}
+.profile>.photo{min-height:490px}.dots{margin-top:12px}body{--top:62px}}
 @media(max-width:1050px){.profile{gap:16px;grid-template-columns:42% 1fr}.details section{padding:16px}.actions button{font-size:15px;padding:12px}.care{justify-content:start}.facts{gap:4%}.tags span{padding:6px 9px}}
 @media(max-width:900px){
 main{width:92%;max-width:650px}.profile{display:block}.profile>.photo{min-height:0;aspect-ratio:4/5;max-height:680px;margin-bottom:16px}
 .prev,.next{top:min(55vw,326px);width:38px;height:38px;background:#ffffffdf}.prev{left:10px}.next{right:10px}
-nav{justify-content:space-evenly;gap:0;height:72px}nav button{flex-direction:column;gap:3px;padding:6px 12px;font-size:12px;border-radius:16px}
+
 .grid{grid-template-columns:1fr 1fr;gap:12px}.details section{padding:20px}.tags span{font-size:13px}
 }
 @media(max-width:600px){
@@ -111,17 +112,86 @@ h1{font-size:22px}.heading{margin-bottom:16px}.heading button{font-size:13px;pad
 main{padding-top:19px}.profile>.photo{aspect-ratio:3/4}.details{gap:12px}
 strong{font-size:34px}.caption div{font-size:15px}.facts{font-size:14px;justify-content:space-between;align-items:flex-start}.facts div:first-child{max-width:45%}
 .tags{gap:6px}.care{gap:10px}.actions{gap:7px}.actions button{font-size:13px;gap:5px;padding:10px 4px}.actions svg{width:18px}
-nav button{padding:6px 7px;font-size:11px}.tile strong{font-size:20px;gap:6px}.tile i{width:21px;height:21px}.tile svg{width:15px}.tile .caption div{font-size:12px;gap:3px;margin-top:3px}
+.tile strong{font-size:20px;gap:6px}.tile i{width:21px;height:21px}.tile svg{width:15px}.tile .caption div{font-size:12px;gap:3px;margin-top:3px}
 footer{padding:4px}footer button{padding:8px 4px;font-size:12px;gap:4px}footer .round{width:30px;height:30px}footer svg,footer .round svg{width:16px}
 section,dialog{padding:17px}.switch button{font-size:14px;padding:9px 12px}}
 
 .photo{container-type:size}
 .photo:before{inset:0 auto auto 50%;width:max(100%,66.667cqh);height:max(100%,150cqw);transform:translateX(-50%) scale(1.014)}
 .tile .photo{height:auto;width:100%}
-@media(min-width:901px){main{padding-bottom:90px}}
+@media(min-width:901px){main{padding-bottom:32px}}
 @media(max-width:900px){
-.profile .actions{position:fixed;bottom:72px;left:0;width:100%;padding:10px 4%;background:white;z-index:1;box-shadow:0 -4px 16px #163c280b}
+.profile .actions{position:fixed;bottom:0;left:var(--rail);right:0;padding:10px 4%;background:white;z-index:1;box-shadow:0 -4px 16px #163c280b}
 .details{grid-template-rows:auto auto auto}
-main:has(.profile){padding-bottom:160px}
+main:has(.profile){padding-bottom:90px}
 }
 @media(max-width:370px){.heading{flex-wrap:wrap;gap:10px}.profile .actions button{font-size:12px}.profile .actions svg{width:15px}}
+.photo .marked,.liked,.only svg{color:#d94765}
+.liked,.only{display:flex;align-items:center;gap:9px;background:#ffedf1;padding:10px 14px;margin-bottom:16px;border-radius:16px}
+.only input{width:18px;height:18px;margin:0;accent-color:#d94765}
+.search{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);padding:0 18px;border-radius:18px;color:var(--green);margin-bottom:20px}
+.search:focus-within{outline:2px solid var(--green)}
+.search input{border:none;background:none;outline:0;margin:0;padding:14px 0;color:var(--ink)}
+.editor .caption{right:7%;bottom:3%}
+.editor .caption .pair{display:grid;margin:0}
+.editor input,.editor textarea,.editor select{color:var(--ink);padding:9px 11px}
+.editor label{margin-bottom:10px}
+.editor section>label{margin-bottom:0}
+.editor textarea{min-height:84px}
+.editor>.photo:before,#gallery .caption,input[hidden]{display:none}
+.editor>.photo:after{z-index:0;background:linear-gradient(transparent 42%,#11291cdb);pointer-events:none}
+.editor .caption{z-index:1}
+#gallery,#gallery img{width:100%;height:100%;object-fit:cover}
+#gallery img{object-position:center 25%}
+.photoTools,.pager{position:absolute;display:flex;gap:10px;align-items:center;z-index:2;top:16px;right:16px}
+.photoTools .round,.pager .round{position:static;width:38px;height:38px}
+.photoTools svg,.pager svg{width:19px;height:19px}
+.pager{top:40%;left:5%;right:5%;justify-content:space-between;color:white;text-shadow:0 1px 5px #000;font-weight:bold}
+.pager button:disabled{opacity:.45}
+.empty{margin:6%;width:88%;height:49%;border:2px dashed #88bd9e;background:#edf8ef;color:var(--green);border-radius:20px;flex-direction:column}
+.empty svg{width:42px;height:42px}
+@media(max-width:1210px){
+body{--rail:90px}
+nav{padding:24px 4px}
+nav button{flex-direction:column;gap:5px;font-size:11px;padding:12px 0}
+}
+@media(max-width:1000px){
+.profile{display:block}.profile>.photo{height:auto;aspect-ratio:4/5;margin-bottom:16px}
+main{width:92%;max-width:620px}
+.prev,.next{top:min(46vw,300px)}.prev{left:10px}.next{right:10px}
+.editor>.photo{width:100%;min-height:455px}
+}
+@media(max-width:600px){
+body{--rail:65px;--top:62px}
+header>div{padding:0 14px}
+nav button{white-space:normal;font-size:10px;line-height:1.2}
+.heading{flex-wrap:wrap;gap:10px}
+.heading h1{font-size:20px}
+.heading button{padding:8px;font-size:12px}
+.profile .actions{padding:10px 3%}
+.profile .actions button{font-size:12px}
+.profile .actions svg{width:15px}
+.tile strong{font-size:17px}
+.tile .caption div{gap:2px;font-size:11px}
+footer button{font-size:11px;padding:6px 2px}
+.grid{gap:8px}
+.details section{padding:15px}
+.editor .pair{gap:6px}
+.editor input,.editor select{font-size:14px;padding:9px 6px}
+.editor>.photo{min-height:440px}
+.editor .caption{bottom:1%}
+}
+@media(max-width:385px){
+.grid{grid-template-columns:1fr}
+.actions button svg{display:none}
+.actions button{white-space:normal}
+.facts{flex-wrap:wrap}
+}
+@media(min-width:1001px){
+.editor .details{gap:12px}
+.editor section{padding:16px 21px}
+.editor h2{margin-bottom:10px}
+.editor label{margin-bottom:6px}
+.editor input,.editor select{padding:6px 9px;margin-top:3px}
+.editor textarea{height:90px}
+}

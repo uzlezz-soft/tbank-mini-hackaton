@@ -1,14 +1,17 @@
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.Pets.Features;
 
 internal static class Catalog
 {
-    internal sealed record Item(Guid Id, string Name, string Species, int AgeMonths, string Description,
+    internal sealed record Item(Guid Id, string Name, string Species, string Sex, string? Breed, int AgeMonths,
+        decimal? WeightKg, string Description, string[] Traits, string[] Care,
         string[] Photos, Shelter Shelter, int AdoptionRequestsCount, DateTime CreatedAt);
 
     private static IQueryable<Item> Project(IQueryable<Pet> pets) => pets.Select(p => new Item(
-        p.Id, p.Name, p.Species, p.AgeMonths, p.Description, p.Photos, p.Shelter, p.Requests.Count, p.CreatedAt));
+        p.Id, p.Name, p.Species, p.Sex, p.Breed, p.AgeMonths, p.WeightKg, p.Description,
+        p.Traits, p.Care, p.Photos, p.Shelter, p.Requests.Count, p.CreatedAt));
 
     internal static Task<Item?> Find(Guid id, PetsDb db, CancellationToken ct) =>
         Project(db.Pets.Where(p => p.Id == id)).SingleOrDefaultAsync(ct);
@@ -16,11 +19,15 @@ internal static class Catalog
     public static async Task<IResult> Get(Guid id, PetsDb db, CancellationToken ct) =>
         await Find(id, db, ct) is { } pet ? Results.Ok(pet) : Results.NotFound();
 
-    public static async Task<IResult> List(PetsDb db, string? species, string? city, string? minAgeMonths,
+    public static Task<List<Item>> Mine(PetsDb db, ClaimsPrincipal user, CancellationToken ct) =>
+        Project(db.Pets.Where(p => p.AuthorId == user.AccountId()).OrderByDescending(p => p.CreatedAt)).ToListAsync(ct);
+
+    public static async Task<IResult> List(PetsDb db, string? species, string? sex, string? city, string? minAgeMonths,
         string? maxAgeMonths, string? q, CancellationToken ct)
     {
         var errors = new Dictionary<string, string[]>();
         if (species is not (null or "cat" or "dog" or "other")) errors["species"] = ["Неизвестный вид."];
+        if (sex is not (null or "male" or "female")) errors["sex"] = ["Неизвестный пол."];
         var min = 0;
         var max = int.MaxValue;
         if (minAgeMonths != null && (!int.TryParse(minAgeMonths, out min) || min < 0))
@@ -31,6 +38,7 @@ internal static class Catalog
 
         var pets = db.Pets.AsQueryable();
         if (species != null) pets = pets.Where(p => p.Species == species);
+        if (sex != null) pets = pets.Where(p => p.Sex == sex);
         if (city != null) pets = pets.Where(p => p.Shelter.City == city);
         if (minAgeMonths != null) pets = pets.Where(p => p.AgeMonths >= min);
         if (maxAgeMonths != null) pets = pets.Where(p => p.AgeMonths <= max);

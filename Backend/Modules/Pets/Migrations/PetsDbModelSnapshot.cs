@@ -59,6 +59,16 @@ namespace Backend.Modules.Pets.Migrations
                     b.Property<int>("AgeMonths")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Breed")
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<string[]>("Care")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -74,12 +84,23 @@ namespace Backend.Modules.Pets.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
+                    b.Property<string>("Sex")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("ShelterId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Species")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.PrimitiveCollection<string[]>("Traits")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 
@@ -92,57 +113,101 @@ namespace Backend.Modules.Pets.Migrations
                         {
                             Id = new Guid("00000001-0000-0000-0000-000000000001"),
                             AgeMonths = 18,
+                            Breed = "Домашний кот",
+                            Care = new[] { "Привит", "Кастрирован", "Знает лоток" },
                             CreatedAt = new DateTime(2026, 12, 1, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Ласковый, приучен к лотку. Любит спать на подоконнике.",
                             Name = "Барсик",
                             Photos = new[] { "/seed/barsik.jpg" },
+                            Sex = "male",
                             ShelterId = new Guid("bc805aa6-41bc-42b6-b150-303a70ec3cc4"),
-                            Species = "cat"
+                            Species = "cat",
+                            Traits = new[] { "Спокойный", "Любопытный" },
+                            WeightKg = 4.5m
                         },
                         new
                         {
                             Id = new Guid("00000002-0000-0000-0000-000000000001"),
                             AgeMonths = 36,
+                            Breed = "Метис",
+                            Care = new[] { "Привита", "Стерилизована" },
                             CreatedAt = new DateTime(2026, 12, 2, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Спокойная, хорошо ходит на поводке.",
                             Name = "Лада",
                             Photos = new[] { "/seed/lada.jpg" },
+                            Sex = "female",
                             ShelterId = new Guid("35b12234-76c7-4341-be91-c1468d971c92"),
-                            Species = "dog"
+                            Species = "dog",
+                            Traits = new[] { "Спокойная" },
+                            WeightKg = 18m
                         },
                         new
                         {
                             Id = new Guid("00000003-0000-0000-0000-000000000001"),
                             AgeMonths = 6,
+                            Breed = "Домашний кот",
+                            Care = new[] { "Знает лоток" },
                             CreatedAt = new DateTime(2026, 12, 3, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Игривый котёнок, дружит с другими кошками.",
                             Name = "Рыжик",
                             Photos = new[] { "/seed/ryzhik.jpg" },
+                            Sex = "male",
                             ShelterId = new Guid("35b12234-76c7-4341-be91-c1468d971c92"),
-                            Species = "cat"
+                            Species = "cat",
+                            Traits = new[] { "Игривый", "Общительный" },
+                            WeightKg = 2.3m
                         },
                         new
                         {
                             Id = new Guid("00000004-0000-0000-0000-000000000001"),
                             AgeMonths = 10,
+                            Breed = "Метис",
+                            Care = new[] { "Привит", "Нужны долгие прогулки" },
                             CreatedAt = new DateTime(2026, 12, 4, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Обожает прогулки и игры с мячом.",
                             Name = "Бим",
                             Photos = new[] { "/seed/bim.jpg" },
+                            Sex = "male",
                             ShelterId = new Guid("bc805aa6-41bc-42b6-b150-303a70ec3cc4"),
-                            Species = "dog"
+                            Species = "dog",
+                            Traits = new[] { "Активный" },
+                            WeightKg = 12m
                         },
                         new
                         {
                             Id = new Guid("00000005-0000-0000-0000-000000000001"),
                             AgeMonths = 12,
+                            Breed = "Декоративный кролик",
+                            Care = new[] { "Нужно свежее сено" },
                             CreatedAt = new DateTime(2026, 12, 5, 10, 0, 0, 0, DateTimeKind.Utc),
                             Description = "Ручной кролик, любит свежую зелень.",
                             Name = "Снежок",
                             Photos = new[] { "/seed/snow.jpg" },
+                            Sex = "male",
                             ShelterId = new Guid("bc805aa6-41bc-42b6-b150-303a70ec3cc4"),
-                            Species = "other"
+                            Species = "other",
+                            Traits = new[] { "Ручной" },
+                            WeightKg = 1.6m
                         });
+                });
+
+            modelBuilder.Entity("Backend.Modules.Pets.Photo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Photos", "pets");
                 });
 
             modelBuilder.Entity("Backend.Modules.Pets.Shelter", b =>
