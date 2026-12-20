@@ -277,8 +277,12 @@ footer button{font-size:11px;padding:6px 2px}
   .responses{padding:0 12px}
   .response{grid-template-columns:46px 1fr auto;gap:9px}
   .response .photo{width:46px;height:46px}
-  .response .secondary{grid-column:1/-1;grid-row:2;white-space:normal}
+  .response .primary{grid-column:1/-1;grid-row:2;white-space:normal}
   .response button{padding:9px 5px;font-size:13px;gap:5px}
   .response svg{width:17px}
   dialog h2{overflow-wrap:anywhere}
 }
+.portrait:before{display:none}
+.portrait>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 36%;z-index:-2}
+.dots small{margin:0 0 0 6px}
+.credits{display:block;text-align:center;margin:24px auto;color:var(--green)}
