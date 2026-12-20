@@ -30,6 +30,9 @@ const pets=[
 ['Чип','2 года','Вельш-корги','Гродно','12 кг','Чип обожает носиться по траве и искать спрятанные лакомства. Рад каждому гостю и всегда готов к прогулке.','Общительный','Бодрый','Добрый'],
 ['Ириска','5 месяцев','Домашняя кошка','Минск','2 кг','Ириска охотится за шуршащими фантиками и засыпает на руках. Привыкла к лотку и когтеточке.','Смелая','Игривая','Ласковая']
 ].map(([name,age,breed,city,weight,story,...traits],id)=>({name,age,breed,city,weight,story,traits,id,dog:id%2===0,male:[0,1,4].includes(id)}))
+for(const [name,age,breed,city,weight,story,traits,dog,male,image] of additionalPets){
+  pets.push({id:pets.length,name,age,breed,city,weight,story,traits,dog,male,image})
+}
 const main=document.querySelector('main'),modal=document.querySelector('dialog'),liked=new Set()
 const ownedPets=pets.slice(1,4)
 let volunteer=false
@@ -54,7 +57,8 @@ index=a[(a.indexOf(pets[index])+n+a.length)%a.length].id
 go(0)
 }
 function photo(p,small=false){
-return `<div class="photo" style="--x:${p.id%3*50}%;--y:${p.id>2?100:0}%">
+return `<div class="photo${p.image?' portrait':''}" style="--x:${p.id%3*50}%;--y:${p.id>2?100:0}%">
+${p.image?`<img loading="${small?'lazy':'eager'}" alt="${p.name}" src="photos/${p.image}.jpg">`:''}
 ${small?'':round('toggleLike('+p.id+')','heart',liked.has(p.id)?'Убрать лайк':'Поставить лайк',liked.has(p.id)?'marked':'')}
 <div class="caption"><strong>${p.name}<i class="${p.male?'blue':'pink'}">${icon(p.male?'male':'female')}</i></strong>
 <div>${icon('pin')}${p.city} <b>·</b> ${p.age}</div></div></div>`
@@ -78,7 +82,7 @@ ${photo(p)}
 }
 function catalog(a){
   if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
-  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('go(7,'+p.id+')',icon('inbox')+'Отклики','secondary petResponses')+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
+  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('go(7,'+p.id+')',icon('inbox')+'Отклики','primary petResponses')+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
 function filterBar(){
   const chip=(label,clear,liked=false)=>label?
@@ -89,6 +93,12 @@ function filterBar(){
     ${chip(sex,"sex=''")}
     ${chip(onlyLiked&&'Понравившиеся мне','onlyLiked=false',true)}
   </div>${btn('filters()',icon('filter')+'Фильтры','outline')}`
+}
+function pagination(items){
+  const position=items.indexOf(pets[index])
+  const start=Math.max(0,Math.min(position-3,items.length-7))
+  const buttons=items.slice(start,start+7).map(p=>`<button aria-label="${p.name}" onclick="index=${p.id};go(0)" class="${p.id===index?'current':''}"></button>`)
+  return `<div class="dots">${buttons.join('')}<small>${position+1} из ${items.length}</small></div>`
 }
 function render(){
 let a=list()
@@ -110,10 +120,10 @@ if(tab===4){
 }
 if(tab===1)html+='<div id="results">'
 if(!tab&&!a.length)html+=catalog(a)
-else if(!tab)html+=`<article>${profile(pets[index])}${a.length>1?round('step(-1)','left','Предыдущий питомец','prev')+round('step(1)','right','Следующий питомец','next'):''}</article><div class="dots">${a.map(p=>`<button aria-label="${p.name}" onclick="index=${p.id};go(0)" class="${p.id===index?'current':''}"></button>`).join('')}</div>`
+else if(!tab)html+=`<article>${profile(pets[index])}${a.length>1?round('step(-1)','left','Предыдущий питомец','prev')+round('step(1)','right','Следующий питомец','next'):''}</article>${pagination(a)}`
 else if(tab<3)html+=catalog(a)
 else html+=`<section class="form"><h2>${icon('user')}Личные данные</h2>${field('ФИО','Ковалёва Анна Сергеевна')}${field('Логин','anna_k')}${field('Телефон','+375 (__) ___-__-__','tel')}${field('Электронная почта','anna@example.com','email')}<div class="actions">${btn('password()','Изменить пароль','secondary')}${btn('demo()','Сохранить','primary')}</div></section>`
-if(tab===1)html+='</div>'
+if(tab===1)html+='</div><a class="credits" href="photos/credits.html" target="_blank" rel="noopener">Авторы фотографий</a>'
 main.innerHTML=html
 if(tab===1)main.querySelector("input").value=query
 }
@@ -290,7 +300,7 @@ function renderResponseList(){
       return `<div class="response">
         ${photo(pet,true)}
         <div><b>${pet.name}</b><small>${pet.dog?'Собака':'Кошка'}</small></div>
-        ${btn('responseDetails('+id+')',icon('user')+'Данные откликнувшегося','secondary')}
+        ${btn('responseDetails('+id+')',icon('user')+'Данные откликнувшегося','primary')}
         ${btn('responseDetails('+id+',true)',icon('trash')+'Удалить','remove')}
       </div>`
     }).join(''):`<p>${empty}</p>`
