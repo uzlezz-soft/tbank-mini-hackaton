@@ -1,5 +1,3 @@
-Мы вайбклодинг мы всех пабедим
-
 ## Docker Compose
 
 From the repository root, copy `.example.env` to `.env` if it does not already exist.
