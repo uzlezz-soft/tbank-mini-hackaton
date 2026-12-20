@@ -13,7 +13,27 @@ docker compose up --build -d
 Open http://localhost:8080 (override `APP_PORT` in `.env`). ASP.NET Core serves
 the built React app and `/weatherforecast`. The forecast uses generated sample data.
 PostgreSQL is only exposed on the Compose network. The backend applies EF Core
-migrations on startup. Accounts and sessions live in the `accounts` schema.
+migrations on startup. The `accounts`, `pets` and `donations` schemas are independent.
+
+## Дай Лапу API
+
+See [API.md](API.md) for request and response examples. A fresh database includes
+two shelters, five pets with local photos and two demo expenses. Donations start
+at zero, so the initial balance is negative. No payments are processed.
+
+Browse `/api/shelters`, `/api/pets` and `/api/report` without a login. Adoption
+requests and simulated donations are public. To create, edit or delete pets or
+record expenses, use a bearer token from the Accounts API below. Adoption contacts
+are private; only the request count appears in the catalog.
+
+When creating EF migrations, specify `--context AccountsDb`, `--context PetsDb`
+or `--context DonationsDb` and the corresponding module's migrations directory.
+
+Demo photos from Unsplash: [Барсик](https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba),
+[Лада](https://images.unsplash.com/photo-1552053831-71594a27632d),
+[Рыжик](https://images.unsplash.com/photo-1573865526739-10659fec78a5),
+[Бим](https://images.unsplash.com/photo-1587300003388-59208cc962cb),
+[Снежок](https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308).
 
 Run `docker compose down` to stop the stack. The named volume retains the database.
 Postgres initialization variables only apply to an empty volume. Check for major
