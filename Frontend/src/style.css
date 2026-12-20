@@ -22,7 +22,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .topbar { position: sticky; top: 0; z-index: 5; margin-left: calc(-1 * var(--rail)); background: #fff; border-bottom: 1px solid var(--line); }
-.bar, .heading, .topbar aside, .tile-actions, .caption div, .caption strong, h2, .facts, .dots, .tags, .care, .tags span, .care span, .shelter { display: flex; align-items: center; }
+.bar, .heading, .topbar aside, .tile-actions, .caption div, .caption strong, h2, .facts, .dots, .tags, .care, .tags span, .care span { display: flex; align-items: center; }
 .bar, .tile-actions { justify-content: space-between; }
 .bar { padding: 0 32px; height: var(--top); }
 .logo { font-size: 29px; font-weight: 850; letter-spacing: -1.3px; padding: 0; color: var(--green); }
@@ -100,8 +100,6 @@ article, .photo { position: relative; }
 .details { display: grid; align-content: start; gap: 16px; }
 .details .card { display: flex; flex-direction: column; justify-content: center; }
 .facts { gap: 7%; font-size: 15px; font-weight: 600; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-.shelter { gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
-.shelter svg { color: var(--green); width: 18px; height: 18px; }
 .interest { margin-top: 6px; font-size: 14px; color: #926016; }
 .tags, .care { flex-wrap: wrap; gap: 8px; }
 .tags span, .care span { gap: 6px; font-size: 14px; font-weight: 500; }

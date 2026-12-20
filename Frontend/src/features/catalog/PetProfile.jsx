@@ -38,7 +38,6 @@ export default function PetProfile({ pet, user, liked, onLike, onAdopted }) {
             {facts.map(([label, value]) => <div key={label}><small>{label}</small>{value}</div>)}
           </div>
           <p>{pet.description}</p>
-          <p className="shelter"><Icon name="home" />{pet.shelter.name}, {pet.shelter.city}</p>
           {pet.adoptionRequestsCount > 0 && <p className="interest">Уже хотят забрать: {pet.adoptionRequestsCount}</p>}
         </section>
 
