@@ -1,0 +1,9 @@
+body { margin: 0; background: #f4f6fa; color: #192234; font: 1rem system-ui, sans-serif; }
+main { max-width: 36rem; margin: 12vh auto; padding: 1rem; }
+small { letter-spacing: .12em; font-weight: 700; color: #45536d; }
+h1 { margin: .4rem 0 2rem; }
+ul { padding: 0; background: white; border-radius: 1rem; overflow: hidden; }
+li { display: grid; grid-template-columns: 1.2fr 1fr auto; align-items: center; padding: 1.1rem 4%; }
+li + li { border-top: 1px solid #edf0f5; }
+span { color: #52617a; }
+strong { background: #ffdf49; border-radius: .5rem; padding: .4rem .6rem; }

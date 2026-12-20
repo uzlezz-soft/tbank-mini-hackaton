@@ -1,0 +1,8 @@
+**/.env*
+**/*.env
+.git
+.vs
+**/bin
+**/obj
+**/node_modules
+**/dist
