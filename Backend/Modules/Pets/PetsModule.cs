@@ -18,6 +18,9 @@ internal static class PetsModule
         ListShelters.Map(api);
         UploadPhoto.Map(api);
         GetPhoto.Map(api);
+        var requests = api.MapGroup("/adoption-requests").RequireAuthorization();
+        ListMyAdoptionRequests.Map(requests);
+        DeleteAdoptionRequest.Map(requests);
         var pets = api.MapGroup("/pets");
         ListPets.Map(pets);
         ListMyPets.Map(pets);

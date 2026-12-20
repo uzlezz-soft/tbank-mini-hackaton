@@ -27,8 +27,9 @@ accounts. Then start Compose again.
 
 Browse `/api/shelters`, `/api/pets` and `/api/report` without a login. Adoption
 requests and simulated donations are public. To create, edit or delete pets or
-record expenses, use a bearer token from the Accounts API below. Adoption contacts
-are private; only the request count appears in the catalog.
+record expenses, use a bearer token from the Accounts API below. Only the pet's
+author can view contacts at `GET /api/adoption-requests/mine` or remove a request
+with `DELETE /api/adoption-requests/{id}`. The public catalog shows only the count.
 
 When creating EF migrations, specify `--context AccountsDb`, `--context PetsDb`
 or `--context DonationsDb` and the corresponding module's migrations directory.

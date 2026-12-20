@@ -13,6 +13,7 @@ internal sealed class PetsDb(DbContextOptions<PetsDb> options) : DbContext(optio
     {
         model.HasDefaultSchema("pets");
         model.Entity<Pet>().HasMany(p => p.Requests).WithOne().HasForeignKey(r => r.PetId);
+        model.Entity<AdoptionRequest>().Property(r => r.CreatedAt).HasDefaultValueSql("now()");
         var moscow = new Shelter(Guid.Parse("bc805aa6-41bc-42b6-b150-303a70ec3cc4"), "Приют «Верный друг»", "Москва");
         var kazan = new Shelter(Guid.Parse("35b12234-76c7-4341-be91-c1468d971c92"), "Приют «Тёплый дом»", "Казань");
         model.Entity<Shelter>().HasData(moscow, kazan);
