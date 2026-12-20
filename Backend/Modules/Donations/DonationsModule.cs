@@ -12,9 +12,9 @@ internal static class DonationsModule
     public static void MapDonations(this WebApplication app)
     {
         var api = app.MapGroup("/api").WithTags("Donations");
-        api.MapPost("/donations", Donate.Handle).AllowAnonymous();
-        api.MapPost("/expenses", RecordExpense.Handle).RequireAuthorization();
-        api.MapGet("/report", Report.Handle).AllowAnonymous();
+        Donate.Map(api);
+        RecordExpense.Map(api);
+        Report.Map(api);
     }
 
     public static async Task MigrateDonationsAsync(this WebApplication app)

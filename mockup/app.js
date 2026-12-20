@@ -1,4 +1,5 @@
 const paths={
+report:'M5 2h10l4 4v16H5ZM9 17v-3m3 3v-7m3 7v-5',
 heart:'M12 21 3 12C-3 5 7 -1 12 6 17 -1 27 5 21 12Z',
 home:'M3 10 12 2 21 10V21H15V14H9V21H3Z',
 pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -29,6 +30,7 @@ const pets=[
 ['Ириска','5 месяцев','Домашняя кошка','Минск','2 кг','Ириска охотится за шуршащими фантиками и засыпает на руках. Привыкла к лотку и когтеточке.','Смелая','Игривая','Ласковая']
 ].map(([name,age,breed,city,weight,story,...traits],id)=>({name,age,breed,city,weight,story,traits,id,dog:id%2===0,male:[0,1,4].includes(id)}))
 const main=document.querySelector('main'),modal=document.querySelector('dialog'),liked=new Set()
+let volunteer=false
 let tab=0,index=0,kind='',city='',sex='',onlyLiked=false,query=''
 const btn=(action,label,cls='')=>`<button type="button" class="${cls}" onclick="${action}">${label}</button>`
 const round=(action,k,title,cls='')=>`<button aria-label="${title}" title="${title}" class="round ${cls}" onclick="${action}">${icon(k)}</button>`
@@ -39,7 +41,9 @@ return `<label>${label}<select id="${id}">${values.map(v=>`<option ${v===value?'
 const gender=p=>p.male?'Мальчик':'Девочка'
 const species=p=>p.dog?'Собаки':'Кошки'
 function list(){return matchingPets(pets,tab===1?query:'',liked,onlyLiked).filter(p=>(!kind||species(p)===kind)&&(!city||city===p.city)&&(!sex||gender(p)===sex))}
-function go(t){clearPhotos();tab=t;modal.close();render();scrollTo(0,0)}
+function go(t){
+if(!volunteer&&[2,3,4,5].includes(t))return
+clearPhotos();tab=t;modal.close();render();scrollTo(0,0)}
 function step(n){
 const a=list()
 index=a[(a.indexOf(pets[index])+n+a.length)%a.length].id
@@ -65,23 +69,35 @@ ${photo(p)}
 <p>${p.story}</p></section>
 <section><h2>${icon('sun')}Характер</h2><div class="tags">${p.traits.map((t,i)=>`<span>${icon(['sun','bolt','heart'][i])}${t}</span>`).join('')}</div></section>
 <section><h2>${icon('health')}Здоровье и уход</h2><div class="care">${careFor(p).map(t=>`<span>${icon('check')}${t}</span>`).join('')}</div></section>
-<div class="actions">${btn('adopt()',icon('home')+'Забрать домой','primary')}${btn('donate()',icon('give')+'Пожертвовать','secondary')}</div>
+<div class="actions adopt">${btn('adopt()',icon('home')+'Забрать домой','primary')}</div>
 </div></div>`
 }
 function catalog(a){
   if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
   return '<div class="grid">'+(tab===2?pets.slice(1,4):a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
+function filterBar(){
+  const chip=(label,clear,liked=false)=>label?
+    `<button type="button" class="chip${liked?' liked':''}" aria-label="Снять фильтр «${label}»" onclick="${clear};render()">${liked?icon('heart'):''}${label}${icon('close')}</button>`:''
+  return `<div class="filterBar">
+    ${chip(city,"city=''")}
+    ${chip(kind,"kind=''")}
+    ${chip(sex,"sex=''")}
+    ${chip(onlyLiked&&'Понравившиеся мне','onlyLiked=false',true)}
+  </div>${btn('filters()',icon('filter')+'Фильтры','outline')}`
+}
 function render(){
 let a=list()
 if(!a.includes(pets[index])&&a.length)index=a[0].id
-document.querySelector('header').innerHTML=`<div>${btn('go(0)',icon('paw')+'Лапки','logo')}<aside>${(tab===4?'':btn('filters(true)',icon('pin')+(city||'Все города')+icon('down')))}${btn('go(3)','<i>АК</i> Анна '+icon('down'),'account')}</aside></div>`
-document.querySelector('nav').innerHTML=[['heart','Подбор'],['search','Поиск'],['paw','Мои питомцы'],['user','Аккаунт']].map(([k,v],i)=>btn('go('+i+')',icon(k)+v,i===(tab===4?2:tab)?'active':'')).join('')
-let tools=tab<2?btn('filters()',icon('filter')+'Фильтры'+(kind||city||sex||onlyLiked?' •':''),'outline'):tab===2?btn('edit()',icon('plus')+'Добавить питомца','primary'):''
-let title=['Подбор питомца','Поиск питомца','Мои питомцы','Аккаунт'][tab]
+renderMenu()
+if(tab===5||tab===6){
+  renderReport(tab===5)
+  return
+}
+let tools=tab===3?btn('setRole(false)','Выйти','outline'):tab<2?filterBar():tab===2?btn('edit()',icon('plus')+'Добавить питомца','primary'):''
+let title=['Подбор питомца','Поиск питомца','Питомцы','Аккаунт'][tab]
 let html=`<div class="heading"><h1>${title}</h1>${tools}</div>`
 if(tab===1)html+=`<label class="search">${icon('search')}<input type="search" aria-label="Поиск по кличке или породе" placeholder="Кличка или порода" oninput="searchPets(this.value)"></label>`
-if(tab<2&&onlyLiked)html+=btn('onlyLiked=false;render()',icon('heart')+'Понравившиеся мне'+icon('close'),'liked')
 if(tab===4){
   main.innerHTML=editor(pets[editing])
   drawPhotos()
@@ -128,6 +144,7 @@ function clearPhotos(){
   current=0
 }
 function edit(id){
+  if(!volunteer)return
   clearPhotos()
   editing=id
   if(id!==undefined)photos.push(null)
@@ -137,7 +154,7 @@ function edit(id){
 }
 function editor(p){
   return `<div class="heading"><h1>${p?'Редактировать анкету':'Добавить питомца'}</h1>
-  ${btn('go(2)',icon('left')+'Мои питомцы','outline')}</div>
+  ${btn('go(2)',icon('left')+'Питомцы','outline')}</div>
   <div class="profile editor">
     <div class="photo">
       <div id="gallery"></div>
@@ -197,8 +214,95 @@ function drawPhotos(){
 }
 function removePet(id){show('Удалить анкету?','Питомец «'+pets[id].name+'» исчезнет из каталога.','demo()','Удалить')}
 function password(){show('Изменить пароль','<p>Макет. Используйте вымышленные данные.</p>'+['Текущий пароль','Новый пароль','Повторите пароль'].map(v=>field(v,'','password')).join(''))}
-function adopt(){show('Забрать домой','<p>Питомец — '+pets[index].name+'. Оставьте контакты для знакомства.</p>'+field('Ваше имя','Анна')+field('Телефон','','tel'),'demo()','Отправить заявку')}
-function donate(){show('Пожертвовать','<p>На корм и уход за питомцем по имени '+pets[index].name+'</p>'+field('Сумма, BYN','15','number'),'demo()','Продолжить')}
+function renderMenu(){
+  const account=volunteer?btn('go(3)','<i>АК</i> Анна','account'):btn('login()',icon('user')+'Войти','login')
+  document.querySelector('header').innerHTML=`<div>
+    ${btn('go(0)',icon('paw')+'Лапки','logo')}
+    <div class="fund">
+      ${btn('donate()',icon('give')+'Пожертвовать','primary')}
+      ${btn('go(6)',icon('report')+'Отчётность',tab===6?'active':'')}
+    </div>
+    <aside>${tab<2?btn('filters(true)',icon('pin')+(city||'Все города')+icon('down'),'location'):''}${account}</aside>
+  </div>`
+  const tabs=[[0,'heart','Подбор'],[1,'search','Поиск']]
+  if(volunteer)tabs.push([2,'paw','Питомцы'],[5,'report','Отчётность'],[3,'user','Аккаунт'])
+  document.querySelector('nav').innerHTML=tabs.map(([id,k,v])=>
+    btn('go('+id+')',icon(k)+v,id===(tab===4?2:tab)?'active':'')).join('')
+}
+function login(){
+  show('Вход волонтёра','<p>Для демовхода поля можно оставить пустыми. Не вводите настоящий пароль.</p>'+
+    field('Логин')+field('Пароль','','password'),'setRole(true)','Демовход')
+}
+function setRole(enabled){
+  volunteer=enabled
+  go(enabled?2:0)
+}
+function adopt(){
+  show('Забрать домой',`<p>Питомец — ${pets[index].name}. Заполните хотя бы одно поле. Волонтёр свяжется с вами, чтобы договориться о знакомстве.</p>
+    ${field('ФИО')}${field('Телефон','','tel')}${field('Telegram')}${field('Электронная почта','','email')}
+    <small>Демо. Используйте вымышленные контакты.</small>`,'submitContacts()','Отправить заявку')
+}
+function submitContacts(){
+  const fields=[...modal.querySelectorAll('input')]
+  if(!hasContact(fields.map(el=>el.value))){
+    fields[0].setCustomValidity('Заполните хотя бы одно из четырёх полей')
+    fields[0].reportValidity()
+    fields.forEach(el=>el.oninput=()=>fields[0].setCustomValidity(''))
+    return
+  }
+  demo()
+}
+function donate(){
+  show('Пожертвовать','<p>Пожертвование в общий фонд на корм, лечение и уход за питомцами.</p>'+
+    field('Сумма, BYN','15','number'),'demo()','Продолжить')
+}
+const expenses=[
+  {name:'Корм для собак',description:'Сухой корм для пяти собак на месяц',amount:46250},
+  {name:'Вакцинация',description:'Прививки и осмотр трёх кошек',amount:22500},
+  {name:'Передержка',description:'Две недели ухода за щенками',amount:35000},
+  {name:'Лекарства',description:'Средства от клещей и блох',amount:11850}
+]
+const money=cents=>(cents/100).toLocaleString('ru-RU',{minimumFractionDigits:2})+' BYN'
+function renderReport(manage){
+  const {raised,spent,balance}=totals(284000,expenses)
+  main.innerHTML=`<div class="heading"><h1>${manage?'Отчётность':'Отчёт о пожертвованиях'}</h1>
+    ${manage?btn('addExpense()',icon('plus')+'Добавить трату','primary'):''}</div>
+    <div class="totals">${[['Собрано',raised],['Потрачено',spent],['Остаток',balance]].map(([label,value])=>
+      `<section>${label}<strong>${money(value)}</strong></section>`).join('')}</div>
+    <section class="ledger"><h2>${icon('report')}Все траты</h2>
+      <div class="columns"><small>Название</small><small>Описание</small><small>Сумма</small></div>
+      <div id="rows"></div>
+    </section>
+    <p class="note">Демонстрационные данные за всё время. Добавленные траты видны до перезагрузки страницы.</p>`
+  const rows=main.querySelector('#rows')
+  for(const item of expenses){
+    const row=document.createElement('div')
+    row.className='expense'
+    for(const text of [item.name,item.description,money(item.amount)]){
+      const cell=document.createElement('div')
+      cell.textContent=text
+      row.append(cell)
+    }
+    rows.append(row)
+  }
+}
+function addExpense(){
+  if(!volunteer)return
+  show('Добавить трату',`<form id="expense">
+    <label>Название<input name="title" required pattern=".*\\S.*"></label>
+    <label>Описание<textarea name="description" required></textarea></label>
+    <label>Сумма, BYN<input type="number" name="amount" min="0.01" max="999999999" step="0.01" required></label>
+    <small>Трата появится в публичном отчёте макета.</small></form>`,'saveExpense()','Добавить трату')
+  const form=modal.querySelector('form')
+  form.onsubmit=e=>{e.preventDefault();saveExpense()}
+}
+function saveExpense(){
+  const form=modal.querySelector('#expense')
+  if(!volunteer||!form.reportValidity())return
+  const {title,description,amount}=form.elements
+  expenses.unshift({name:title.value.trim(),description:description.value.trim(),amount:Math.round(amount.valueAsNumber*100)})
+  go(5)
+}
 function demo(){show('Демонстрационный режим','Данные не сохраняются. Заявки и платежи не отправляются.','modal.close()','Понятно')}
 document.onkeydown=e=>{if(!tab&&!modal.open&&list().length&&['ArrowLeft','ArrowRight'].includes(e.key))step(e.key==='ArrowLeft'?-1:1)}
 render()

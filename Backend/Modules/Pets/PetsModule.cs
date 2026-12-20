@@ -15,18 +15,17 @@ internal static class PetsModule
     public static void MapPets(this WebApplication app)
     {
         var api = app.MapGroup("/api").WithTags("Pets");
-        api.MapGet("/shelters", (PetsDb db, CancellationToken ct) =>
-            db.Shelters.OrderBy(s => s.City).ThenBy(s => s.Name).ToListAsync(ct)).AllowAnonymous();
-        api.MapPost("/photos", Photos.Upload).RequireAuthorization();
-        api.MapGet("/photos/{id:guid}", Photos.Get).AllowAnonymous();
+        ListShelters.Map(api);
+        UploadPhoto.Map(api);
+        GetPhoto.Map(api);
         var pets = api.MapGroup("/pets");
-        pets.MapGet("", Catalog.List).AllowAnonymous();
-        pets.MapGet("/mine", Catalog.Mine).RequireAuthorization();
-        pets.MapGet("/{id:guid}", Catalog.Get).AllowAnonymous();
-        pets.MapPost("/{id:guid}/adoption-requests", Adopt.Handle).AllowAnonymous();
-        pets.MapPost("", SavePet.Create).RequireAuthorization();
-        pets.MapPut("/{id:guid}", SavePet.Update).RequireAuthorization();
-        pets.MapDelete("/{id:guid}", SavePet.Delete).RequireAuthorization();
+        ListPets.Map(pets);
+        ListMyPets.Map(pets);
+        GetPet.Map(pets);
+        Adopt.Map(pets);
+        CreatePet.Map(pets);
+        UpdatePet.Map(pets);
+        DeletePet.Map(pets);
     }
 
     public static async Task MigratePetsAsync(this WebApplication app)

@@ -1,26 +1,36 @@
+using FluentValidation;
+
 namespace Backend.Modules.Donations.Features;
 
 internal static class Donate
 {
     internal sealed record Request(int Amount, string? DonorName, string? Comment);
 
-    internal static Dictionary<string, string[]> Validate(Request input)
+    internal sealed record Response(Guid Id, int Amount, string DonorName, string? Comment, DateTime CreatedAt);
+
+    internal sealed class Validator : AbstractValidator<Request>
     {
-        var errors = new Dictionary<string, string[]>();
-        if (input.Amount is < 1 or > 1_000_000) errors["amount"] = ["Укажите сумму от 1 до 1 000 000 рублей."];
-        if (input.DonorName?.Length > 100) errors["donorName"] = ["Не более 100 символов."];
-        if (input.Comment?.Length > 500) errors["comment"] = ["Не более 500 символов."];
-        return errors;
+        public Validator()
+        {
+            RuleFor(x => x.Amount).InclusiveBetween(1, 1_000_000).WithMessage("Укажите сумму от 1 до 1 000 000 рублей.");
+            RuleFor(x => x.DonorName).MaximumLength(100).WithMessage("Не более 100 символов.");
+            RuleFor(x => x.Comment).MaximumLength(500).WithMessage("Не более 500 символов.");
+        }
     }
 
-    public static async Task<IResult> Handle(Request input, DonationsDb db, TimeProvider clock, CancellationToken ct)
+    private static readonly Validator Rules = new();
+
+    public static void Map(RouteGroupBuilder group) => group.MapPost("/donations", Handle).AllowAnonymous();
+
+    private static async Task<IResult> Handle(Request input, DonationsDb db, TimeProvider clock, CancellationToken ct)
     {
-        var errors = Validate(input);
-        if (errors.Count > 0) return Results.ValidationProblem(errors);
+        var validation = Rules.Validate(input);
+        if (!validation.IsValid) return Results.ValidationProblem(validation.FieldErrors());
         var name = string.IsNullOrWhiteSpace(input.DonorName) ? "Аноним" : input.DonorName.Trim();
         var donation = new Donation(Guid.NewGuid(), input.Amount, name, input.Comment, clock.GetUtcNow().UtcDateTime);
         db.Donations.Add(donation);
         await db.SaveChangesAsync(ct);
-        return Results.Created((string?)null, donation);
+        return Results.Created((string?)null, new Response(donation.Id, donation.Amount, donation.DonorName,
+            donation.Comment, donation.CreatedAt));
     }
 }

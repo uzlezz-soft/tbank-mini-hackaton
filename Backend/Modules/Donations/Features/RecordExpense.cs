@@ -1,31 +1,40 @@
+using FluentValidation;
 using System.Globalization;
 
 namespace Backend.Modules.Donations.Features;
 
 internal static class RecordExpense
 {
-    internal static readonly string[] Categories = ["food", "treatment", "other"];
     internal sealed record Request(int Amount, string? Category, string? Description, string? SpentAt);
 
-    internal static Dictionary<string, string[]> Validate(Request input, DateOnly today, out DateOnly date)
+    internal sealed record Response(Guid Id, int Amount, string Category, string Description, DateOnly SpentAt);
+
+    internal sealed class Validator : AbstractValidator<Request>
     {
-        var errors = new Dictionary<string, string[]>();
-        if (input.Amount is < 1 or > 1_000_000) errors["amount"] = ["Укажите сумму от 1 до 1 000 000 рублей."];
-        if (!Categories.Contains(input.Category)) errors["category"] = ["Выберите категорию расхода."];
-        if (string.IsNullOrWhiteSpace(input.Description) || input.Description.Length > 500)
-            errors["description"] = ["Введите описание до 500 символов."];
-        if (!DateOnly.TryParseExact(input.SpentAt, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date) || date > today)
-            errors["spentAt"] = ["Укажите дату не позднее сегодняшней в формате ГГГГ-ММ-ДД."];
-        return errors;
+        public Validator(DateOnly today)
+        {
+            RuleFor(x => x.Amount).InclusiveBetween(1, 1_000_000).WithMessage("Укажите сумму от 1 до 1 000 000 рублей.");
+            RuleFor(x => x.Category).Must(category => Expense.Categories.Contains(category))
+                .WithMessage("Выберите категорию расхода.");
+            RuleFor(x => x.Description).Must(text => !string.IsNullOrWhiteSpace(text) && text.Length <= 500)
+                .WithMessage("Введите описание до 500 символов.");
+            RuleFor(x => x.SpentAt).Must(value => DateOnly.TryParseExact(value, "yyyy-MM-dd",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && date <= today)
+                .WithMessage("Укажите дату не позднее сегодняшней в формате ГГГГ-ММ-ДД.");
+        }
     }
 
-    public static async Task<IResult> Handle(Request input, DonationsDb db, TimeProvider clock, CancellationToken ct)
+    public static void Map(RouteGroupBuilder group) => group.MapPost("/expenses", Handle).RequireAuthorization();
+
+    private static async Task<IResult> Handle(Request input, DonationsDb db, TimeProvider clock, CancellationToken ct)
     {
-        var errors = Validate(input, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime), out var date);
-        if (errors.Count > 0) return Results.ValidationProblem(errors);
+        var validation = new Validator(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)).Validate(input);
+        if (!validation.IsValid) return Results.ValidationProblem(validation.FieldErrors());
+        var date = DateOnly.ParseExact(input.SpentAt!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var expense = new Expense(Guid.NewGuid(), input.Amount, input.Category!, input.Description!.Trim(), date);
         db.Expenses.Add(expense);
         await db.SaveChangesAsync(ct);
-        return Results.Created((string?)null, expense);
+        return Results.Created((string?)null, new Response(expense.Id, expense.Amount, expense.Category,
+            expense.Description, expense.SpentAt));
     }
 }

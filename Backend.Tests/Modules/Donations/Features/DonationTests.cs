@@ -1,4 +1,3 @@
-using Backend.Modules.Donations;
 using Backend.Modules.Donations.Features;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -10,10 +9,10 @@ public class DonationTests
     [TestMethod]
     public void Anonymous_donations_must_be_in_range()
     {
-        Assert.AreEqual(0, Donate.Validate(new(1, null, null)).Count);
-        Assert.AreEqual(0, Donate.Validate(new(1_000_000, null, null)).Count);
-        Assert.IsTrue(Donate.Validate(new(0, null, null)).ContainsKey("amount"));
-        Assert.IsTrue(Donate.Validate(new(1_000_001, null, null)).ContainsKey("amount"));
+        Assert.AreEqual(0, new Donate.Validator().Validate(new Donate.Request(1, null, null)).Errors.Count);
+        Assert.AreEqual(0, new Donate.Validator().Validate(new Donate.Request(1_000_000, null, null)).Errors.Count);
+        Assert.IsTrue(new Donate.Validator().Validate(new Donate.Request(0, null, null)).FieldErrors().ContainsKey("amount"));
+        Assert.IsTrue(new Donate.Validator().Validate(new Donate.Request(1_000_001, null, null)).FieldErrors().ContainsKey("amount"));
     }
 
     [TestMethod]
@@ -21,16 +20,16 @@ public class DonationTests
     {
         var today = new DateOnly(2026, 12, 20);
         var expense = new RecordExpense.Request(100, "food", "Корм", "2026-12-20");
-        Assert.AreEqual(0, RecordExpense.Validate(expense, today, out _).Count);
+        Assert.AreEqual(0, new RecordExpense.Validator(today).Validate(expense).Errors.Count);
         foreach (var date in new[] { "2026-12-21", "20/12/2026" })
-            Assert.IsTrue(RecordExpense.Validate(expense with { SpentAt = date }, today, out _).ContainsKey("spentAt"));
+            Assert.IsTrue(new RecordExpense.Validator(today).Validate(expense with { SpentAt = date }).FieldErrors().ContainsKey("spentAt"));
     }
 
     [TestMethod]
     public void Report_combines_expenses_and_includes_unused_categories()
     {
-        var totals = Report.ByCategory([new Expense(Guid.NewGuid(), 10, "food", "A", default),
-            new Expense(Guid.NewGuid(), 15, "food", "B", default)]);
+        var totals = Report.ByCategory([new Report.ExpenseItem(Guid.NewGuid(), 10, "food", "A", default),
+            new Report.ExpenseItem(Guid.NewGuid(), 15, "food", "B", default)]);
         CollectionAssert.AreEqual(new[] { new Report.CategoryTotal("food", 25),
             new Report.CategoryTotal("treatment", 0), new Report.CategoryTotal("other", 0) }, totals);
     }

@@ -59,11 +59,11 @@ internal static class AccountsModule
             return await next(context);
         });
         var anonymous = auth.MapGroup("").AllowAnonymous().RequireRateLimiting("credentials");
-        anonymous.MapPost("/register", Register.Handle);
-        anonymous.MapPost("/login", Login.Handle);
-        anonymous.MapPost("/refresh", Refresh.Handle);
-        auth.MapPost("/logout", Logout.Handle).RequireAuthorization();
-        auth.MapGet("/me", Profile.Handle).RequireAuthorization();
+        Register.Map(anonymous);
+        Login.Map(anonymous);
+        Refresh.Map(anonymous);
+        Logout.Map(auth);
+        Profile.Map(auth);
     }
 
     public static async Task MigrateAccountsAsync(this WebApplication app)

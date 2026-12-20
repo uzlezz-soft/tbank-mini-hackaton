@@ -2,23 +2,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.Accounts;
 
-internal sealed class Account
-{
-    public Guid Id { get; init; } = Guid.NewGuid();
-    public required string Email { get; init; }
-    public required string PhoneNumber { get; init; }
-    public required string Name { get; init; }
-    public string PasswordHash { get; set; } = null!;
-}
-
-internal sealed class Session
-{
-    public Guid Id { get; init; } = Guid.NewGuid();
-    public required Guid AccountId { get; init; }
-    public required DateTimeOffset ExpiresAt { get; init; }
-    public string RefreshHash { get; set; } = null!;
-}
-
 internal sealed class AccountsDb(DbContextOptions<AccountsDb> options) : DbContext(options)
 {
     public DbSet<Account> Accounts => Set<Account>();
