@@ -19,7 +19,8 @@ const paths = {
   bolt: 'M14 2 4 14h7l-1 8 10-12h-7Z',
   health: 'M12 22 3 13Q-2 7 4 3q4-2 8 3 4-5 8-3 6 4 1 10ZM2 12h6l2-3 3 6 2-3h7',
   give: 'M15 11l-5-5C8 2 13 0 15 3c2-3 7-1 5 3ZM2 12h4v9H2ZM6 13h5l4 3h4q4-3 3 0l-7 5H6m5-5h4',
-  save: 'M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z',
+  inbox: 'M3 4h18v13H9l-5 4v-4H3ZM7 9h10M7 13h6',
+  report: 'M5 2h10l4 4v16H5ZM9 17v-3m3 3v-7m3 7v-5',
   camera: 'M2 7h5l2-3h6l2 3h5v14H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
 }
 

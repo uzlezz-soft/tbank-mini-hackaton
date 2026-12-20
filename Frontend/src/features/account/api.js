@@ -18,3 +18,7 @@ export async function signOut() {
   await authFetch('/api/auth/logout', { method: 'POST' }).then(result, () => null)
   saveSession(null)
 }
+
+export const updateMe = profile => sendJson('/api/auth/me', 'PUT', profile, true)
+
+export const changePassword = request => sendJson('/api/auth/password', 'POST', request, true)

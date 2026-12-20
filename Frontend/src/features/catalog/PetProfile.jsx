@@ -6,10 +6,10 @@ import AdoptDialog from './AdoptDialog.jsx'
 
 const traitIcons = ['sun', 'bolt', 'heart']
 
-export default function PetProfile({ pet, user, saved, onSave, onDonate, onAdopted }) {
+export default function PetProfile({ pet, user, liked, onLike, onAdopted }) {
   const [photo, setPhoto] = useState(0)
   const [adopting, setAdopting] = useState(false)
-  const saveLabel = saved ? 'Убрать из избранного' : 'В избранное'
+  const likeLabel = liked ? 'Убрать лайк' : 'Поставить лайк'
   const facts = [
     ['Порода', pet.breed ?? speciesLabels[pet.species]],
     ['Пол', sexLabels[pet.sex] ?? '—'],
@@ -19,8 +19,8 @@ export default function PetProfile({ pet, user, saved, onSave, onDonate, onAdopt
   return (
     <div className="profile">
       <PetPhoto pet={pet} photo={pet.photos[photo]}>
-        <button className={`round save ${saved ? 'marked' : ''}`} aria-label={saveLabel} title={saveLabel} onClick={onSave}>
-          <Icon name="save" />
+        <button className={`round like ${liked ? 'marked' : ''}`} aria-label={likeLabel} title={likeLabel} aria-pressed={liked} onClick={onLike}>
+          <Icon name="heart" />
         </button>
         {pet.photos.length > 1 && (
           <div className="gallery">
@@ -42,7 +42,7 @@ export default function PetProfile({ pet, user, saved, onSave, onDonate, onAdopt
           {pet.adoptionRequestsCount > 0 && <p className="interest">Уже хотят забрать: {pet.adoptionRequestsCount}</p>}
         </section>
 
-        {pet.traits?.length > 0 && (
+        {pet.traits.length > 0 && (
           <section className="card">
             <h2><Icon name="sun" />Характер</h2>
             <div className="tags">
@@ -51,7 +51,7 @@ export default function PetProfile({ pet, user, saved, onSave, onDonate, onAdopt
           </section>
         )}
 
-        {pet.care?.length > 0 && (
+        {pet.care.length > 0 && (
           <section className="card">
             <h2><Icon name="health" />Здоровье и уход</h2>
             <div className="care">
@@ -60,9 +60,8 @@ export default function PetProfile({ pet, user, saved, onSave, onDonate, onAdopt
           </section>
         )}
 
-        <div className="actions">
+        <div className="actions adopt">
           <button className="primary" onClick={() => setAdopting(true)}><Icon name="home" />Забрать домой</button>
-          <button className="secondary" onClick={onDonate}><Icon name="give" />Пожертвовать</button>
         </div>
       </div>
 

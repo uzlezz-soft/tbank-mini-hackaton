@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import Icon from '../../shared/Icon.jsx'
 import Modal from '../../shared/Modal.jsx'
-import { sexLabels, speciesLabels } from '../../shared/pets.js'
-import { ageRanges, noFilters } from './pets.js'
+import { sexLabels } from '../../shared/pets.js'
+import { ageRanges, noFilters, speciesPlural } from './pets.js'
 
 export default function FiltersDialog({ cityOnly, filters, cities, onApply, onClose }) {
   const [draft, setDraft] = useState(filters)
@@ -14,7 +15,7 @@ export default function FiltersDialog({ cityOnly, filters, cities, onApply, onCl
 
   return (
     <Modal title={cityOnly ? 'Город' : 'Фильтры'} onClose={onClose}>
-      <form onSubmit={submit} role="search">
+      <form onSubmit={submit}>
         <label>
           Город
           <select {...bind('city')}>
@@ -24,16 +25,12 @@ export default function FiltersDialog({ cityOnly, filters, cities, onApply, onCl
         </label>
         {!cityOnly && (
           <>
-            <label>
-              Кличка или описание
-              <input type="search" {...bind('q')} placeholder="Например, ласковый" />
-            </label>
             <div className="pair">
               <label>
                 Вид питомца
                 <select {...bind('species')}>
                   <option value="">Все</option>
-                  {Object.entries(speciesLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  {Object.entries(speciesPlural).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
               <label>
@@ -51,7 +48,11 @@ export default function FiltersDialog({ cityOnly, filters, cities, onApply, onCl
                 {ageRanges.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
               </select>
             </label>
-            <button type="button" className="secondary wide" onClick={() => onApply(noFilters)}>Сбросить фильтры</button>
+            <label className="only">
+              <input type="checkbox" checked={draft.liked === '1'} onChange={event => setDraft(d => ({ ...d, liked: event.target.checked ? '1' : '' }))} />
+              <Icon name="heart" />Только понравившиеся мне
+            </label>
+            <button type="button" className="secondary wide" onClick={() => onApply({ ...noFilters, q: filters.q })}>Сбросить фильтры</button>
           </>
         )}
         <button className="primary wide">Применить</button>

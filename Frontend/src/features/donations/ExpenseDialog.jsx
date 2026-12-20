@@ -5,18 +5,24 @@ import { recordExpense } from './api.js'
 import { categoryLabels, todayUtc } from './report.js'
 
 export default function ExpenseDialog({ onSaved, onClose }) {
-  const form = useForm({ amount: '', category: 'food', description: '', spentAt: todayUtc() })
+  const form = useForm({ title: '', description: '', amount: '', category: 'food', spentAt: todayUtc() })
 
   async function submit(event) {
     event.preventDefault()
-    const { amount, category, description, spentAt } = form.values
-    const outcome = await form.submit(() => recordExpense({ amount: Number(amount), category, description: description.trim(), spentAt }))
+    const { title, description, amount, category, spentAt } = form.values
+    const outcome = await form.submit(() => recordExpense({
+      title: title.trim(), description: description.trim(), amount: Number(amount), category, spentAt,
+    }))
     if (outcome.ok) onSaved()
   }
 
   return (
-    <Modal title="Добавить расход" onClose={onClose}>
+    <Modal title="Добавить трату" onClose={onClose}>
       <form onSubmit={submit}>
+        <Field label="Название" {...form.bind('title')} required maxLength={100} placeholder="Корм для собак" error={form.errors.title} />
+        <Field label="Описание" error={form.errors.description}>
+          <textarea {...form.bind('description')} required maxLength={500} placeholder="Сухой корм для пяти собак на месяц" />
+        </Field>
         <div className="pair">
           <Field label="Сумма, ₽" {...form.bind('amount')} type="number" required min={1} max={1000000} step={1} inputMode="numeric" error={form.errors.amount} />
           <Field label="Категория" error={form.errors.category}>
@@ -25,10 +31,10 @@ export default function ExpenseDialog({ onSaved, onClose }) {
             </select>
           </Field>
         </div>
-        <Field label="На что потратили" {...form.bind('description')} required maxLength={500} placeholder="Корм на месяц, 20 кг" error={form.errors.description} />
         <Field label="Дата" {...form.bind('spentAt')} type="date" required max={todayUtc()} error={form.errors.spentAt} />
+        <small>Трата появится в публичном отчёте.</small>
         {form.message && <p role="alert">{form.message} {form.errors.form}</p>}
-        <button className="primary wide" disabled={form.busy}>{form.busy ? 'Сохраняем…' : 'Сохранить'}</button>
+        <button className="primary wide" disabled={form.busy}>{form.busy ? 'Сохраняем…' : 'Добавить трату'}</button>
       </form>
     </Modal>
   )

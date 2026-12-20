@@ -8,7 +8,7 @@ import './report.css'
 
 const lastDays = 14
 
-export default function Report({ user, onDonate }) {
+export default function Report({ user }) {
   const [report, setReport] = useState(null)
   const [failed, setFailed] = useState(false)
   const [reloads, setReloads] = useState(0)
@@ -30,10 +30,8 @@ export default function Report({ user, onDonate }) {
 
   const heading = (
     <div className="heading">
-      <h1>Честный отчёт</h1>
-      {user
-        ? <button className="outline" onClick={() => setAdding(true)}><Icon name="plus" />Добавить расход</button>
-        : <button className="primary" onClick={onDonate}><Icon name="give" />Пожертвовать</button>}
+      <h1>{user ? 'Отчётность' : 'Отчёт о пожертвованиях'}</h1>
+      {user && <button className="primary" onClick={() => setAdding(true)}><Icon name="plus" />Добавить трату</button>}
     </div>
   )
 
@@ -57,15 +55,35 @@ export default function Report({ user, onDonate }) {
   return (
     <>
       {heading}
-      <div className="stats">
-        <section className="card"><small>Собрано</small><b>{formatRub(report.raised)}</b><span>{report.donationsCount} {plural(report.donationsCount, 'пожертвование', 'пожертвования', 'пожертвований')}</span></section>
-        <section className="card"><small>Потрачено</small><b>{formatRub(report.spent)}</b><span>на корм, лечение и другое</span></section>
+      <div className="totals">
         <section className="card">
-          <small>Остаток</small>
-          <b className={report.balance < 0 ? 'negative' : ''}>{formatRub(report.balance)}</b>
-          <span>{report.balance < 0 ? 'потратили больше, чем собрали' : 'ждёт следующих трат'}</span>
+          Собрано<strong>{formatRub(report.raised)}</strong>
+          <small>{report.donationsCount} {plural(report.donationsCount, 'пожертвование', 'пожертвования', 'пожертвований')}</small>
+        </section>
+        <section className="card">Потрачено<strong>{formatRub(report.spent)}</strong><small>на корм, лечение и уход</small></section>
+        <section className={`card ${report.balance < 0 ? 'negative' : ''}`}>
+          Остаток<strong>{formatRub(report.balance)}</strong>
+          <small>{report.balance < 0 ? 'потратили больше, чем собрали' : 'ждёт следующих трат'}</small>
         </section>
       </div>
+
+      <section className="card ledger">
+        <h2><Icon name="report" />Все траты</h2>
+        {report.expenses.length === 0 ? <p>Трат пока нет.</p> : (
+          <>
+            <div className="columns" aria-hidden="true"><small>Название</small><small>Описание</small><small>Сумма</small></div>
+            <ul>
+              {report.expenses.map(e => (
+                <li className="expense" key={e.id}>
+                  <div>{e.title ?? categoryLabels[e.category]}<small>{e.title && `${categoryLabels[e.category]} · `}{formatDate(e.spentAt)}</small></div>
+                  <div>{e.description}</div>
+                  <div>{formatRub(e.amount)}</div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <div className="report-columns">
         <section className="card">
@@ -84,7 +102,7 @@ export default function Report({ user, onDonate }) {
         <section className="card">
           <h2><Icon name="give" />Сбор по дням</h2>
           {days.length === 0 ? <p>Пожертвований пока нет — станьте первым.</p> : (
-            <ol className="columns" aria-label="Сумма пожертвований по дням">
+            <ol className="day-bars" aria-label="Сумма пожертвований по дням">
               {days.map((d, i) => (
                 <li key={d.date} title={`${formatDate(d.date)}: ${formatRub(d.amount)}`}>
                   <div className="column"><div style={{ height: `${Math.max(dayShares[i], 2)}%` }} /></div>
@@ -97,35 +115,19 @@ export default function Report({ user, onDonate }) {
         </section>
       </div>
 
-      <div className="report-columns">
-        <section className="card">
-          <h2><Icon name="heart" />Последние пожертвования</h2>
-          {report.recentDonations.length === 0 ? <p>Пока пусто.</p> : (
-            <ul className="entries">
-              {report.recentDonations.map(d => (
-                <li key={d.id}>
-                  <div><b>{d.donorName}</b>{d.comment && <p>{d.comment}</p>}<small>{formatDate(d.createdAt)}</small></div>
-                  <b>+{formatRub(d.amount)}</b>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="card">
-          <h2><Icon name="check" />Расходы</h2>
-          {report.expenses.length === 0 ? <p>Расходов пока нет.</p> : (
-            <ul className="entries">
-              {report.expenses.map(e => (
-                <li key={e.id}>
-                  <div><b>{categoryLabels[e.category]}</b><p>{e.description}</p><small>{formatDate(e.spentAt)}</small></div>
-                  <b>−{formatRub(e.amount)}</b>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <section className="card">
+        <h2><Icon name="heart" />Последние пожертвования</h2>
+        {report.recentDonations.length === 0 ? <p>Пока пусто.</p> : (
+          <ul className="entries">
+            {report.recentDonations.map(d => (
+              <li key={d.id}>
+                <div><b>{d.donorName}</b>{d.comment && <p>{d.comment}</p>}<small>{formatDate(d.createdAt)}</small></div>
+                <b>+{formatRub(d.amount)}</b>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {adding && <ExpenseDialog onSaved={saved} onClose={() => setAdding(false)} />}
     </>

@@ -2,42 +2,47 @@ import { useEffect, useState } from 'react'
 import Icon from '../../shared/Icon.jsx'
 import PetPhoto from '../../shared/PetPhoto.jsx'
 import { fetchPets } from './api.js'
-import { stepId } from './pets.js'
+import { chips, noFilters, stepId } from './pets.js'
 import PetProfile from './PetProfile.jsx'
 
-const favoritesKey = 'favorites'
+const likesKey = 'likes'
 
-function useFavorites() {
-  const [ids, setIds] = useState(() => JSON.parse(localStorage.getItem(favoritesKey) ?? '[]'))
+function useLikes() {
+  const [ids, setIds] = useState(() => JSON.parse(localStorage.getItem(likesKey) ?? '[]'))
   function toggle(id) {
     const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
-    localStorage.setItem(favoritesKey, JSON.stringify(next))
+    localStorage.setItem(likesKey, JSON.stringify(next))
     setIds(next)
   }
   return [ids, toggle]
 }
 
-export default function Catalog({ view, filters, filtered, user, onFilters, onResetFilters, onDonate, onOpenMatch }) {
+export default function Catalog({ view, filters, currentId, user, onFilters, onFiltersChange, onSelect }) {
   const [pets, setPets] = useState(null)
   const [failed, setFailed] = useState(false)
   const [reloads, setReloads] = useState(0)
-  const [currentId, setCurrentId] = useState(null)
-  const [favorites, toggleFavorite] = useFavorites()
-  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [likes, toggleLike] = useLikes()
+  const matching = view === 'match'
+  const apiFilters = matching ? { ...filters, q: '' } : filters
+  const { species, sex, city, age, q } = apiFilters
 
   useEffect(() => {
     const controller = new AbortController()
-    setFailed(false)
-    fetchPets(filters, controller.signal)
-      .then(setPets)
-      .catch(error => { if (error.name !== 'AbortError') setFailed(true) })
-    return () => controller.abort()
-  }, [filters, reloads])
+    const timer = setTimeout(() => {
+      setFailed(false)
+      fetchPets({ species, sex, city, age, q }, controller.signal)
+        .then(setPets)
+        .catch(error => { if (error.name !== 'AbortError') setFailed(true) })
+    }, q ? 250 : 0)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [species, sex, city, age, q, reloads])
 
-  const matching = view === 'match'
-  const shown = pets && (!matching && onlyFavorites ? pets.filter(p => favorites.includes(p.id)) : pets)
+  const shown = pets && (filters.liked ? pets.filter(p => likes.includes(p.id)) : pets)
   const current = shown?.find(p => p.id === currentId) ?? shown?.[0]
-  const step = delta => setCurrentId(stepId(shown, current.id, delta))
+  const step = delta => onSelect(stepId(shown, current.id, delta), { replace: true })
 
   useEffect(() => {
     if (!matching || !shown || shown.length < 2) return
@@ -49,11 +54,6 @@ export default function Catalog({ view, filters, filtered, user, onFilters, onRe
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   })
-
-  function open(pet) {
-    setCurrentId(pet.id)
-    onOpenMatch()
-  }
 
   let content
   if (failed) {
@@ -67,18 +67,17 @@ export default function Catalog({ view, filters, filtered, user, onFilters, onRe
     content = <p className="status">Загружаем питомцев…</p>
   } else if (shown.length === 0) {
     content = (
-      <section className="card empty">
-        {onlyFavorites && !matching ? 'В избранном пока никого нет.' : filtered ? 'По этим фильтрам никого не нашлось.' : 'Здесь пока нет питомцев.'}
-        {filtered && <button className="secondary" onClick={onResetFilters}>Показать всех</button>}
+      <section className="card notice">
+        Питомцев не найдено.
+        <button className="secondary" onClick={() => onFiltersChange(noFilters)}>Показать всех</button>
       </section>
     )
   } else if (matching) {
     content = (
       <>
         <article>
-          <PetProfile key={current.id} pet={current} user={user} saved={favorites.includes(current.id)}
-            onSave={() => toggleFavorite(current.id)} onDonate={() => onDonate(current)}
-            onAdopted={() => setReloads(n => n + 1)} />
+          <PetProfile key={current.id} pet={current} user={user} liked={likes.includes(current.id)}
+            onLike={() => toggleLike(current.id)} onAdopted={() => setReloads(n => n + 1)} />
           {shown.length > 1 && (
             <>
               <button className="round prev" aria-label="Предыдущий питомец" title="Предыдущий питомец" onClick={() => step(-1)}>
@@ -92,7 +91,8 @@ export default function Catalog({ view, filters, filtered, user, onFilters, onRe
         </article>
         <div className="dots">
           {shown.map(p => (
-            <button key={p.id} aria-label={p.name} className={p.id === current.id ? 'current' : ''} onClick={() => setCurrentId(p.id)} />
+            <button key={p.id} aria-label={p.name} className={p.id === current.id ? 'current' : ''}
+              onClick={() => onSelect(p.id, { replace: true })} />
           ))}
         </div>
       </>
@@ -102,7 +102,7 @@ export default function Catalog({ view, filters, filtered, user, onFilters, onRe
       <ul className="grid">
         {shown.map(pet => (
           <li key={pet.id}>
-            <button className="tile" onClick={() => open(pet)} aria-label={`${pet.name}, открыть анкету`}>
+            <button className="tile" onClick={() => onSelect(pet.id)} aria-label={`${pet.name}, открыть анкету`}>
               <PetPhoto pet={pet} />
             </button>
             <div className="tile-text">
@@ -119,17 +119,22 @@ export default function Catalog({ view, filters, filtered, user, onFilters, onRe
     <>
       <div className="heading">
         <h1>{matching ? 'Подбор питомца' : 'Поиск питомца'}</h1>
-        <button className="outline" onClick={onFilters}>
-          <Icon name="filter" />Фильтры{filtered && ' •'}
-        </button>
+        <div className="filterBar">
+          {chips(filters).map(chip => (
+            <button key={chip.key} className={`chip ${chip.liked ? 'liked' : ''}`} aria-label={`Снять фильтр «${chip.label}»`}
+              onClick={() => onFiltersChange({ ...filters, [chip.key]: '' })}>
+              {chip.liked && <Icon name="heart" />}{chip.label}<Icon name="close" />
+            </button>
+          ))}
+        </div>
+        <button className="outline" onClick={onFilters}><Icon name="filter" />Фильтры</button>
       </div>
       {!matching && (
-        <div className="switch">
-          <button className={onlyFavorites ? '' : 'active'} onClick={() => setOnlyFavorites(false)}>Все питомцы</button>
-          <button className={onlyFavorites ? 'active' : ''} onClick={() => setOnlyFavorites(true)}>
-            <Icon name="save" />Избранное
-          </button>
-        </div>
+        <label className="search">
+          <Icon name="search" />
+          <input type="search" aria-label="Поиск по кличке или породе" placeholder="Кличка или порода" value={filters.q}
+            onChange={event => onFiltersChange({ ...filters, q: event.target.value }, { replace: true })} />
+        </label>
       )}
       {content}
     </>
