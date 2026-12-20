@@ -43,8 +43,10 @@ return `<label>${label}<select id="${id}">${values.map(v=>`<option ${v===value?'
 const gender=p=>p.male?'Мальчик':'Девочка'
 const species=p=>p.dog?'Собаки':'Кошки'
 function list(){return matchingPets(pets,tab===1?query:'',liked,onlyLiked).filter(p=>(!kind||species(p)===kind)&&(!city||city===p.city)&&(!sex||gender(p)===sex))}
-function go(t){
+let responsePetId=null
+function go(t,petId=null){
 if(!volunteer&&[2,3,4,5,7].includes(t))return
+if(t===7)responsePetId=petId
 clearPhotos();tab=t;modal.close();render();scrollTo(0,0)}
 function step(n){
 const a=list()
@@ -76,7 +78,7 @@ ${photo(p)}
 }
 function catalog(a){
   if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
-  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
+  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('go(7,'+p.id+')',icon('inbox')+'Отклики','secondary petResponses')+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
 function filterBar(){
   const chip=(label,clear,liked=false)=>label?
@@ -266,9 +268,24 @@ function submitContacts(){
 }
 function renderResponses(){
   if(!volunteer)return
-  const items=responsesFor(responses,ownedPets)
-  main.innerHTML=`<div class="heading"><h1>Отклики</h1></div>
-    <section class="responses">${items.length?items.map(({id,petId})=>{
+  main.innerHTML=`<div class="heading"><h1>Отклики</h1>
+    <select class="responseFilter" aria-label="Отклики по питомцу">
+      <option value="">Все питомцы</option>
+      ${ownedPets.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+    </select>
+  </div><section class="responses" aria-live="polite"></section>`
+  const filter=main.querySelector('.responseFilter')
+  filter.value=responsePetId??''
+  filter.onchange=()=>{
+    responsePetId=filter.value===''?null:Number(filter.value)
+    renderResponseList()
+  }
+  renderResponseList()
+}
+function renderResponseList(){
+  const items=responsesFor(responses,ownedPets,responsePetId)
+  const empty=responsePetId===null?'На ваших питомцев пока нет откликов.':'На этого питомца пока нет откликов.'
+  main.querySelector('.responses').innerHTML=items.length?items.map(({id,petId})=>{
       const pet=pets[petId]
       return `<div class="response">
         ${photo(pet,true)}
@@ -276,7 +293,7 @@ function renderResponses(){
         ${btn('responseDetails('+id+')',icon('user')+'Данные откликнувшегося','secondary')}
         ${btn('responseDetails('+id+',true)',icon('trash')+'Удалить','remove')}
       </div>`
-    }).join(''):'<p>На ваших питомцев пока нет откликов.</p>'}</section>`
+    }).join(''):`<p>${empty}</p>`
 }
 function responseDetails(id,remove=false){
   if(!volunteer)return
