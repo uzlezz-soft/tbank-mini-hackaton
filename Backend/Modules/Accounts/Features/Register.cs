@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -9,20 +7,13 @@ namespace Backend.Modules.Accounts.Features;
 
 internal static class Register
 {
-    internal sealed record Request(string? Email, string? PhoneNumber, string? Name, string? Password);
+    internal sealed record Request(string? Email, string? PhoneNumber, string? Name, string? Password)
+        : ProfileInput(Email, PhoneNumber, Name);
 
-    internal sealed class Validator : AbstractValidator<Request>
+    internal sealed class Validator : ProfileValidator<Request>
     {
         public Validator()
         {
-            RuleFor(x => x.Email).Must(email => email?.Trim() is { Length: <= 254 } value &&
-                new EmailAddressAttribute().IsValid(value) && !value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)))
-                .WithMessage("Введите корректную электронную почту.");
-            RuleFor(x => x.PhoneNumber).Must(phone => phone != null && Regex.IsMatch(phone.Trim(), @"\A\+[1-9][0-9]{7,14}\z"))
-                .WithMessage("Введите + и от 8 до 15 цифр.");
-            RuleFor(x => x.Name).Must(name => name?.Trim() is { Length: <= 150 } value &&
-                Regex.IsMatch(value, @"\A\p{L}+(?:[-'’]\p{L}+)* +\p{L}+(?:[-'’]\p{L}+)*\z"))
-                .WithMessage("Введите фамилию и имя до 150 символов.");
             RuleFor(x => x.Password).Must(p => !string.IsNullOrWhiteSpace(p) && p.Length is >= 12 and <= 128)
                 .WithMessage("Пароль должен содержать от 12 до 128 символов.");
         }
@@ -30,9 +21,9 @@ internal static class Register
 
     internal static Account CreateAccount(Request request) => new()
     {
-        Email = request.Email!.Trim().ToLowerInvariant(),
-        PhoneNumber = request.PhoneNumber!.Trim(),
-        Name = Regex.Replace(request.Name!.Trim(), " +", " ")
+        Email = request.NormalizedEmail,
+        PhoneNumber = request.NormalizedPhone,
+        Name = request.NormalizedName
     };
 
     private static readonly Validator Rules = new();

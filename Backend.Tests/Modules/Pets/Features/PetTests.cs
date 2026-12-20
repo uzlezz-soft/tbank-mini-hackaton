@@ -72,10 +72,30 @@ public class PetTests
     }
 
     [TestMethod]
-    public void Adoption_needs_a_contact_number_but_not_a_comment()
+    public void Search_splits_words_and_normalizes_case_and_yo()
     {
-        var request = new Adopt.Request("Иван", "+79991234567", null);
-        Assert.AreEqual(0, new Adopt.Validator().Validate(request).Errors.Count);
-        Assert.IsTrue(new Adopt.Validator().Validate(request with { Phone = "123" }).FieldErrors().ContainsKey("phone"));
+        CollectionAssert.AreEqual(new[] { "ежик", "кот" }, ListPets.SearchWords("  Ёжик  КОТ ").ToArray());
+        Assert.IsFalse(ListPets.SearchWords(null).Any());
+    }
+
+    [TestMethod]
+    public void Adoption_accepts_each_contact_individually_and_ignores_blank_fields()
+    {
+        var validator = new Adopt.Validator();
+        var empty = new Adopt.Request(" ", "", null, " ", "Комментарий").Normalize();
+        CollectionAssert.AreEqual(new[] { "contacts" }, validator.Validate(empty).FieldErrors().Keys.ToArray());
+        Assert.IsTrue(validator.Validate(empty with { Name = "Иван" }).IsValid);
+        Assert.IsTrue(validator.Validate(empty with { Phone = "+79991234567" }).IsValid);
+        Assert.IsTrue(validator.Validate(empty with { Telegram = "@ivan1" }).IsValid);
+        Assert.IsTrue(validator.Validate(empty with { Telegram = "ivan_1" }).IsValid);
+        Assert.IsTrue(validator.Validate(empty with { Email = "ivan@example.com" }).IsValid);
+    }
+
+    [TestMethod]
+    public void Adoption_validates_every_supplied_contact()
+    {
+        var request = new Adopt.Request(new string('а', 101), "123", "@abcd", "invalid", new string('а', 501));
+        CollectionAssert.AreEquivalent(new[] { "name", "phone", "telegram", "email", "comment" },
+            new Adopt.Validator().Validate(request).FieldErrors().Keys.ToArray());
     }
 }

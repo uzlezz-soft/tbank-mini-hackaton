@@ -32,15 +32,19 @@ namespace Backend.Modules.Pets.Migrations
                     b.Property<string>("Comment")
                         .HasColumnType("text");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("PetId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Telegram")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -145,16 +149,16 @@ namespace Backend.Modules.Pets.Migrations
                         {
                             Id = new Guid("00000003-0000-0000-0000-000000000001"),
                             AgeMonths = 6,
-                            Breed = "Домашний кот",
+                            Breed = "Домашняя кошка",
                             Care = new[] { "Знает лоток" },
                             CreatedAt = new DateTime(2026, 12, 3, 10, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Игривый котёнок, дружит с другими кошками.",
-                            Name = "Рыжик",
+                            Description = "Игривая кошечка, дружит с другими кошками.",
+                            Name = "Рыжуля",
                             Photos = new[] { "/seed/ryzhik.jpg" },
-                            Sex = "male",
+                            Sex = "female",
                             ShelterId = new Guid("35b12234-76c7-4341-be91-c1468d971c92"),
                             Species = "cat",
-                            Traits = new[] { "Игривый", "Общительный" },
+                            Traits = new[] { "Игривая", "Общительная" },
                             WeightKg = 2.3m
                         },
                         new

@@ -64,6 +64,8 @@ internal static class AccountsModule
         Refresh.Map(anonymous);
         Logout.Map(auth);
         Profile.Map(auth);
+        UpdateProfile.Map(auth);
+        ChangePassword.Map(auth);
     }
 
     public static async Task MigrateAccountsAsync(this WebApplication app)

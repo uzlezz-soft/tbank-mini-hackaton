@@ -11,15 +11,19 @@ docker compose up --build -d
 ```
 
 Open http://localhost:8080 (override `APP_PORT` in `.env`). ASP.NET Core serves
-the built React app and `/weatherforecast`. The forecast uses generated sample data.
+the built React app and falls back to `index.html` for client routes.
 PostgreSQL is only exposed on the Compose network. The backend applies EF Core
 migrations on startup. The `accounts`, `pets` and `donations` schemas are independent.
 
 ## Дай Лапу API
 
 See [API.md](API.md) for request and response examples. A fresh database includes
-two shelters, five pets with local photos and two demo expenses. Donations start
-at zero, so the initial balance is negative. No payments are processed.
+two shelters, five pets with local photos, three donations and two expenses.
+The opening balance is 2,000 ₽. No payments are processed.
+
+The new Pets and Donations migrations require a fresh database. For a disposable
+local stack, `docker compose down --volumes` deletes **all project data**, including
+accounts. Then start Compose again.
 
 Browse `/api/shelters`, `/api/pets` and `/api/report` without a login. Adoption
 requests and simulated donations are public. To create, edit or delete pets or
@@ -31,7 +35,7 @@ or `--context DonationsDb` and the corresponding module's migrations directory.
 
 Demo photos from Unsplash: [Барсик](https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba),
 [Лада](https://images.unsplash.com/photo-1552053831-71594a27632d),
-[Рыжик](https://images.unsplash.com/photo-1573865526739-10659fec78a5),
+[Рыжуля](https://images.unsplash.com/photo-1573865526739-10659fec78a5),
 [Бим](https://images.unsplash.com/photo-1587300003388-59208cc962cb),
 [Снежок](https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308).
 
@@ -49,6 +53,8 @@ Use JSON over HTTPS outside local development. Endpoints under `/api/auth`:
 | POST | `/login` | `email`, `password` | New session and token pair |
 | POST | `/refresh` | `refreshToken` | Replacement token pair |
 | GET | `/me` | Bearer access token | Own `id`, `email`, `phoneNumber`, `name` |
+| PUT | `/me` | Bearer token, `email`, `phoneNumber`, `name` | Updated profile |
+| POST | `/password` | Bearer token, `currentPassword`, `newPassword` | 204, revokes other sessions |
 | POST | `/logout` | Bearer access token | 204; immediately revokes this session |
 
 Email is unique and case-insensitive. Use `+` and 8–15 digits for `phoneNumber`,
@@ -60,7 +66,7 @@ Token responses contain `accessToken`, `accessExpiresAt`, `refreshToken` and
 `refreshExpiresAt`. Send `Authorization: Bearer <accessToken>` for protected routes.
 Refresh once at a time, replace both tokens after success and keep them out of logs.
 Refresh tokens are single-use. Rotation does not extend the original session deadline.
-An earlier access token remains valid until expiry or logout. Each authenticated
+An earlier access token remains valid until expiry, logout or session revocation. Each authenticated
 request checks the session in PostgreSQL. New endpoints require authentication by default.
 
 Compose maps `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_SIGNING_KEY`, `JWT_ACCESS_MINUTES`

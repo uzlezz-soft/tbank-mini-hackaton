@@ -47,6 +47,31 @@ namespace Backend.Modules.Donations.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.ToTable("Donations", "donations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("80b943af-1aae-4dce-ac01-305222418105"),
+                            Amount = 3000,
+                            Comment = "На корм",
+                            CreatedAt = new DateTime(2026, 12, 13, 10, 0, 0, 0, DateTimeKind.Utc),
+                            DonorName = "Мария"
+                        },
+                        new
+                        {
+                            Id = new Guid("19074630-f742-4d9c-b931-342809d70d22"),
+                            Amount = 2500,
+                            CreatedAt = new DateTime(2026, 12, 15, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DonorName = "Аноним"
+                        },
+                        new
+                        {
+                            Id = new Guid("3d42b935-5dad-44eb-89a9-778cf054095a"),
+                            Amount = 1500,
+                            Comment = "На прививки",
+                            CreatedAt = new DateTime(2026, 12, 17, 14, 0, 0, 0, DateTimeKind.Utc),
+                            DonorName = "Иван"
+                        });
                 });
 
             modelBuilder.Entity("Backend.Modules.Donations.Expense", b =>
@@ -69,6 +94,10 @@ namespace Backend.Modules.Donations.Migrations
                     b.Property<DateOnly>("SpentAt")
                         .HasColumnType("date");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.ToTable("Expenses", "donations");
@@ -79,8 +108,9 @@ namespace Backend.Modules.Donations.Migrations
                             Id = new Guid("6c39b7bd-671c-414f-a323-506b3003070e"),
                             Amount = 3200,
                             Category = "food",
-                            Description = "Корм для собак, 20 кг",
-                            SpentAt = new DateOnly(2026, 12, 18)
+                            Description = "Сухой корм на месяц, 20 кг",
+                            SpentAt = new DateOnly(2026, 12, 18),
+                            Title = "Корм для собак"
                         },
                         new
                         {
@@ -88,7 +118,8 @@ namespace Backend.Modules.Donations.Migrations
                             Amount = 1800,
                             Category = "treatment",
                             Description = "Прививки для котят",
-                            SpentAt = new DateOnly(2026, 12, 16)
+                            SpentAt = new DateOnly(2026, 12, 16),
+                            Title = "Вакцинация"
                         });
                 });
 #pragma warning restore 612, 618

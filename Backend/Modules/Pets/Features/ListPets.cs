@@ -22,6 +22,9 @@ internal static class ListPets
         }
     }
 
+    internal static IEnumerable<string> SearchWords(string? query) =>
+        (query ?? "").ToLowerInvariant().Replace('ё', 'е').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
     private static readonly Validator Rules = new();
 
     public static void Map(RouteGroupBuilder group) => group.MapGet("", Handle).AllowAnonymous();
@@ -38,11 +41,9 @@ internal static class ListPets
         if (city != null) pets = pets.Where(p => p.Shelter.City == city);
         if (minAgeMonths != null) pets = pets.Where(p => p.AgeMonths >= int.Parse(minAgeMonths));
         if (maxAgeMonths != null) pets = pets.Where(p => p.AgeMonths <= int.Parse(maxAgeMonths));
-        if (!string.IsNullOrWhiteSpace(q))
-        {
-            var pattern = "%" + q.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_") + "%";
-            pets = pets.Where(p => EF.Functions.ILike(p.Name, pattern, "!") || EF.Functions.ILike(p.Description, pattern, "!"));
-        }
+        foreach (var word in SearchWords(q))
+            pets = pets.Where(p => p.Name.ToLower().Replace("ё", "е").Contains(word) ||
+                p.Breed != null && p.Breed.ToLower().Replace("ё", "е").Contains(word));
         return Results.Ok(await pets.OrderByDescending(p => p.CreatedAt).Select(PetResponse.Projection).ToListAsync(ct));
     }
 }
