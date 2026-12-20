@@ -2,6 +2,16 @@
 
 Apply these rules to new work throughout the repository. Keep changes focused on the requested behavior. The starter forecast is an example, not a reason to put new features in the entry points. Create folders as needed, not in advance.
 
+## Keep it simple
+
+- Make the smallest change that does the job. Every changed line traces to the request; leave neighbouring code, names and formatting alone.
+- Add a class, interface, file, layer or config option only for a second real use or when the task asks for it, never "for later". No interface with a single implementation, no base class for one subclass, no options object for one value.
+- Split a file only when the result is shorter and clearer, not just smaller pieces.
+- Validate at the edges (HTTP requests, external APIs, configuration) and trust the code inside. Do not guard against cases that cannot happen.
+- Add a NuGet or npm package only when it replaces substantial code; name it and the reason in the report.
+- No commented-out code and no comments that restate the code; use a better name or a named local instead.
+- Before reporting, reread the diff: if it could be half as long, or touches files the task does not need, cut it.
+
 ## Backend: modular monolith with vertical slices
 
 Keep one .NET 10 ASP.NET Core application and one deployment. Organize code by business capability first, then by use case. For example, a transfer creation endpoint belongs in `Backend/Modules/Transfers/Features/CreateTransfer/`.
@@ -29,9 +39,17 @@ Use the existing React, JavaScript, Vite and CSS stack. Organize around user tas
 - Backend: when adding the first tests, use one sibling `Backend.Tests/` project referencing `Backend/Backend.csproj`. Include it in `Backend/Backend.slnx` and mirror module and slice names. Do not compile test sources into the web app.
 - Frontend: colocate `*.test.js` with plain JavaScript logic. Use Node's built-in `node:test` and `node:assert/strict` with `node --test`. Extract logic from JSX rather than setting up a DOM just to test a calculation.
 
+## Doing the work
+
+- Name only what you have seen: a type, route, file or package goes into code or an answer only after it showed up in this session; otherwise check it or mark it as an assumption.
+- When scope or expected behaviour is unclear, ask one question before the work. If nobody can answer quickly, build the simplest version and state the assumption in the report.
+- Wired, not just written: a new slice is registered by its module and its routes are mapped; a new feature is reachable from a screen.
+- After three failed attempts at the same failure, stop and report what you tried and the next idea instead of guessing again.
+- Run `git status` before committing, stage by explicit path, and never commit files you did not change.
+
 ## Verification and secrets
 
-Run relevant checks from the repository root. Report what passed and what could not be run. A build alone is not a test run.
+Run relevant checks from the repository root. Report the changed files, the essence in one or two sentences, what passed, what could not be run and why, and open questions. A build alone is not a test run.
 
 - Backend: `dotnet build Backend/Backend.slnx`; once tests exist, `dotnet test Backend/Backend.slnx`.
 - Frontend: `cd Frontend`, then `npm ci`, `npm run build` and, once tests exist, `node --test`.
