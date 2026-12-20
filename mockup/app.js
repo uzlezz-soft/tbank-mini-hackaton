@@ -1,4 +1,5 @@
 const paths={
+inbox:'M3 4h18v13H9l-5 4v-4H3ZM7 9h10M7 13h6',
 report:'M5 2h10l4 4v16H5ZM9 17v-3m3 3v-7m3 7v-5',
 heart:'M12 21 3 12C-3 5 7 -1 12 6 17 -1 27 5 21 12Z',
 home:'M3 10 12 2 21 10V21H15V14H9V21H3Z',
@@ -30,6 +31,7 @@ const pets=[
 ['Ириска','5 месяцев','Домашняя кошка','Минск','2 кг','Ириска охотится за шуршащими фантиками и засыпает на руках. Привыкла к лотку и когтеточке.','Смелая','Игривая','Ласковая']
 ].map(([name,age,breed,city,weight,story,...traits],id)=>({name,age,breed,city,weight,story,traits,id,dog:id%2===0,male:[0,1,4].includes(id)}))
 const main=document.querySelector('main'),modal=document.querySelector('dialog'),liked=new Set()
+const ownedPets=pets.slice(1,4)
 let volunteer=false
 let tab=0,index=0,kind='',city='',sex='',onlyLiked=false,query=''
 const btn=(action,label,cls='')=>`<button type="button" class="${cls}" onclick="${action}">${label}</button>`
@@ -42,7 +44,7 @@ const gender=p=>p.male?'Мальчик':'Девочка'
 const species=p=>p.dog?'Собаки':'Кошки'
 function list(){return matchingPets(pets,tab===1?query:'',liked,onlyLiked).filter(p=>(!kind||species(p)===kind)&&(!city||city===p.city)&&(!sex||gender(p)===sex))}
 function go(t){
-if(!volunteer&&[2,3,4,5].includes(t))return
+if(!volunteer&&[2,3,4,5,7].includes(t))return
 clearPhotos();tab=t;modal.close();render();scrollTo(0,0)}
 function step(n){
 const a=list()
@@ -74,7 +76,7 @@ ${photo(p)}
 }
 function catalog(a){
   if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
-  return '<div class="grid">'+(tab===2?pets.slice(1,4):a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
+  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
 function filterBar(){
   const chip=(label,clear,liked=false)=>label?
@@ -90,6 +92,7 @@ function render(){
 let a=list()
 if(!a.includes(pets[index])&&a.length)index=a[0].id
 renderMenu()
+if(tab===7)return renderResponses()
 if(tab===5||tab===6){
   renderReport(tab===5)
   return
@@ -225,7 +228,7 @@ function renderMenu(){
     <aside>${tab<2?btn('filters(true)',icon('pin')+(city||'Все города')+icon('down'),'location'):''}${account}</aside>
   </div>`
   const tabs=[[0,'heart','Подбор'],[1,'search','Поиск']]
-  if(volunteer)tabs.push([2,'paw','Питомцы'],[5,'report','Отчётность'],[3,'user','Аккаунт'])
+  if(volunteer)tabs.push([2,'paw','Питомцы'],[7,'inbox','Отклики'],[5,'report','Отчётность'],[3,'user','Аккаунт'])
   document.querySelector('nav').innerHTML=tabs.map(([id,k,v])=>
     btn('go('+id+')',icon(k)+v,id===(tab===4?2:tab)?'active':'')).join('')
 }
@@ -237,20 +240,64 @@ function setRole(enabled){
   volunteer=enabled
   go(enabled?2:0)
 }
+const contactFields=()=>field('ФИО')+field('Телефон','','tel')+field('Telegram')+field('Электронная почта','','email')
+const responses=[
+  {id:3,petId:1,contacts:['Мария Соколова','','@maria_demo','maria@example.com']},
+  {id:2,petId:2,contacts:['Алексей Орлов','','','alex@example.com']},
+  {id:1,petId:3,contacts:['','','@dasha_demo','']}
+]
+let nextResponse=4
 function adopt(){
   show('Забрать домой',`<p>Питомец — ${pets[index].name}. Заполните хотя бы одно поле. Волонтёр свяжется с вами, чтобы договориться о знакомстве.</p>
-    ${field('ФИО')}${field('Телефон','','tel')}${field('Telegram')}${field('Электронная почта','','email')}
+    ${contactFields()}
     <small>Демо. Используйте вымышленные контакты.</small>`,'submitContacts()','Отправить заявку')
 }
 function submitContacts(){
   const fields=[...modal.querySelectorAll('input')]
-  if(!hasContact(fields.map(el=>el.value))){
+  const contacts=fields.map(el=>el.value.trim())
+  if(!hasContact(contacts)){
     fields[0].setCustomValidity('Заполните хотя бы одно из четырёх полей')
     fields[0].reportValidity()
     fields.forEach(el=>el.oninput=()=>fields[0].setCustomValidity(''))
     return
   }
-  demo()
+  responses.unshift({id:nextResponse++,petId:pets[index].id,contacts})
+  show('Отклик добавлен','В макете отклик доступен волонтёру этого питомца до перезагрузки страницы. Данные никуда не отправлены.','modal.close()','Понятно')
+}
+function renderResponses(){
+  if(!volunteer)return
+  const items=responsesFor(responses,ownedPets)
+  main.innerHTML=`<div class="heading"><h1>Отклики</h1></div>
+    <section class="responses">${items.length?items.map(({id,petId})=>{
+      const pet=pets[petId]
+      return `<div class="response">
+        ${photo(pet,true)}
+        <div><b>${pet.name}</b><small>${pet.dog?'Собака':'Кошка'}</small></div>
+        ${btn('responseDetails('+id+')',icon('user')+'Данные откликнувшегося','secondary')}
+        ${btn('responseDetails('+id+',true)',icon('trash')+'Удалить','remove')}
+      </div>`
+    }).join(''):'<p>На ваших питомцев пока нет откликов.</p>'}</section>`
+}
+function responseDetails(id,remove=false){
+  if(!volunteer)return
+  const item=responsesFor(responses,ownedPets).find(entry=>entry.id===id)
+  if(!item)return
+  const petName=pets[item.petId].name
+  if(remove){
+    show('Удалить отклик?',`Питомец — ${petName}. Остальные отклики сохранятся.`,'','Удалить')
+    modal.querySelector('.wide').onclick=()=>{
+      responses.splice(responses.indexOf(item),1)
+      modal.close()
+      renderResponses()
+    }
+    return
+  }
+  show('Данные откликнувшегося',`<p>Питомец — ${petName}</p>`+contactFields(),'modal.close()','Закрыть')
+  modal.querySelectorAll('input').forEach((input,i)=>{
+    input.readOnly=true
+    input.value=item.contacts[i]
+    input.placeholder='Не указано'
+  })
 }
 function donate(){
   show('Пожертвовать','<p>Пожертвование в общий фонд на корм, лечение и уход за питомцами.</p>'+

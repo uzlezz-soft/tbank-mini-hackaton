@@ -259,3 +259,23 @@ footer button{font-size:11px;padding:6px 2px}
   .logo svg{display:none}
   .fund button,.login{font-size:11px;padding:8px 4px}
 }
+.responses{padding:0 22px}
+.responses>p{padding:24px 0}
+.response{display:grid;grid-template-columns:58px 1fr auto auto;gap:16px;align-items:center;padding:18px 0}
+.response+.response{border-top:1px solid var(--line)}
+.response .photo{width:58px;height:58px;border-radius:16px}
+.response .photo:after,.response .caption{display:none}
+.response b{font-size:18px;margin:0}
+.response small{font-size:14px;margin:0}
+.response button{font-size:14px;padding:10px 14px}
+.response .remove{color:#b93950}
+.response .remove:hover{background:#ffedf1}
+@media(max-width:940px){
+  .responses{padding:0 12px}
+  .response{grid-template-columns:46px 1fr auto;gap:9px}
+  .response .photo{width:46px;height:46px}
+  .response .secondary{grid-column:1/-1;grid-row:2;white-space:normal}
+  .response button{padding:9px 5px;font-size:13px;gap:5px}
+  .response svg{width:17px}
+  dialog h2{overflow-wrap:anywhere}
+}
