@@ -45,13 +45,15 @@ Use the existing React, JavaScript, Vite and CSS stack. Organize around user tas
 - When scope or expected behaviour is unclear, ask one question before the work. If nobody can answer quickly, build the simplest version and state the assumption in the report.
 - Wired, not just written: a new slice is registered by its module and its routes are mapped; a new feature is reachable from a screen.
 - After three failed attempts at the same failure, stop and report what you tried and the next idea instead of guessing again.
-- Run `git status` before committing, stage by explicit path, and never commit files you did not change.
+- Commit completed work on the current branch without waiting for the user to ask, unless instructed otherwise. Do not push unless requested.
+- Run `git status` before committing, stage only your changes by explicit path, and review the staged diff. Leave unrelated work untouched.
 
 ## Verification and secrets
 
 Run relevant checks from the repository root. Report the changed files, the essence in one or two sentences, what passed, what could not be run and why, and open questions. A build alone is not a test run.
 
-- Backend: `dotnet build Backend/Backend.slnx`; once tests exist, `dotnet test Backend/Backend.slnx`.
+- Run the relevant tests once when the feature is complete, not after each edit or again before committing. If a test fails, fix the issue and rerun only the affected tests.
+- Backend: `dotnet test Backend/Backend.slnx` builds and tests the solution. Use `dotnet build Backend/Backend.slnx` for build-only checks.
 - Frontend: `cd Frontend`, then `npm ci`, `npm run build` and, once tests exist, `node --test`.
 - Compose changes: `docker compose config --quiet`. For a full-stack check, run `docker compose up --build -d` and verify the affected UI and API on the configured port (default `8080`).
 - Never commit or print `.env` values. Document new settings in `.example.env` without secrets. Keep credentials out of React, `VITE_*` variables, build arguments and images.
