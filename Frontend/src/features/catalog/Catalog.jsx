@@ -1,39 +1,29 @@
 import { useEffect, useState } from 'react'
-import { fetchPets, fetchShelters } from './api.js'
-import { ageRanges, formatAge, speciesLabels } from './pets.js'
-import PetForm from './PetForm.jsx'
-import './catalog.css'
+import Icon from '../../shared/Icon.jsx'
+import PetPhoto from '../../shared/PetPhoto.jsx'
+import { fetchPets } from './api.js'
+import { stepId } from './pets.js'
+import PetProfile from './PetProfile.jsx'
 
-const noFilters = { species: '', city: '', age: '', q: '' }
+const favoritesKey = 'favorites'
 
-function PetCard({ pet }) {
-  return (
-    <li className="pet-card">
-      <img src={pet.photos[0]} alt={pet.name} loading="lazy" />
-      <div className="pet-card-body">
-        <h2>{pet.name}</h2>
-        <p className="pet-meta">{speciesLabels[pet.species]} · {formatAge(pet.ageMonths)}</p>
-        <p className="pet-description">{pet.description}</p>
-        <p className="pet-shelter">{pet.shelter.name}, {pet.shelter.city}</p>
-        {pet.adoptionRequestsCount > 0 && <p className="pet-interest">Хотят забрать: {pet.adoptionRequestsCount}</p>}
-      </div>
-    </li>
-  )
+function useFavorites() {
+  const [ids, setIds] = useState(() => JSON.parse(localStorage.getItem(favoritesKey) ?? '[]'))
+  function toggle(id) {
+    const next = ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]
+    localStorage.setItem(favoritesKey, JSON.stringify(next))
+    setIds(next)
+  }
+  return [ids, toggle]
 }
 
-export default function Catalog() {
-  const [filters, setFilters] = useState(noFilters)
+export default function Catalog({ view, filters, filtered, user, onFilters, onResetFilters, onDonate, onOpenMatch }) {
   const [pets, setPets] = useState(null)
   const [failed, setFailed] = useState(false)
   const [reloads, setReloads] = useState(0)
-  const [shelters, setShelters] = useState([])
-  const [adding, setAdding] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetchShelters(controller.signal).then(setShelters).catch(() => {})
-    return () => controller.abort()
-  }, [])
+  const [currentId, setCurrentId] = useState(null)
+  const [favorites, toggleFavorite] = useFavorites()
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -44,74 +34,104 @@ export default function Catalog() {
     return () => controller.abort()
   }, [filters, reloads])
 
-  const cities = [...new Set(shelters.map(s => s.city))].sort()
-  const filtered = Object.values(filters).some(value => value.trim())
-  const filter = name => ({
-    value: filters[name],
-    onChange: event => setFilters(current => ({ ...current, [name]: event.target.value })),
+  const matching = view === 'match'
+  const shown = pets && (!matching && onlyFavorites ? pets.filter(p => favorites.includes(p.id)) : pets)
+  const current = shown?.find(p => p.id === currentId) ?? shown?.[0]
+  const step = delta => setCurrentId(stepId(shown, current.id, delta))
+
+  useEffect(() => {
+    if (!matching || !shown || shown.length < 2) return
+    function onKey(event) {
+      if (document.querySelector('dialog[open]')) return
+      if (event.key === 'ArrowLeft') step(-1)
+      if (event.key === 'ArrowRight') step(1)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
   })
 
-  function created() {
-    setAdding(false)
-    setReloads(n => n + 1)
+  function open(pet) {
+    setCurrentId(pet.id)
+    onOpenMatch()
+  }
+
+  let content
+  if (failed) {
+    content = (
+      <section className="card" role="alert">
+        Не удалось загрузить питомцев.{' '}
+        <button className="secondary" onClick={() => setReloads(n => n + 1)}>Повторить</button>
+      </section>
+    )
+  } else if (!shown) {
+    content = <p className="status">Загружаем питомцев…</p>
+  } else if (shown.length === 0) {
+    content = (
+      <section className="card empty">
+        {onlyFavorites && !matching ? 'В избранном пока никого нет.' : filtered ? 'По этим фильтрам никого не нашлось.' : 'Здесь пока нет питомцев.'}
+        {filtered && <button className="secondary" onClick={onResetFilters}>Показать всех</button>}
+      </section>
+    )
+  } else if (matching) {
+    content = (
+      <>
+        <article>
+          <PetProfile key={current.id} pet={current} user={user} saved={favorites.includes(current.id)}
+            onSave={() => toggleFavorite(current.id)} onDonate={() => onDonate(current)}
+            onAdopted={() => setReloads(n => n + 1)} />
+          {shown.length > 1 && (
+            <>
+              <button className="round prev" aria-label="Предыдущий питомец" title="Предыдущий питомец" onClick={() => step(-1)}>
+                <Icon name="left" />
+              </button>
+              <button className="round next" aria-label="Следующий питомец" title="Следующий питомец" onClick={() => step(1)}>
+                <Icon name="right" />
+              </button>
+            </>
+          )}
+        </article>
+        <div className="dots">
+          {shown.map(p => (
+            <button key={p.id} aria-label={p.name} className={p.id === current.id ? 'current' : ''} onClick={() => setCurrentId(p.id)} />
+          ))}
+        </div>
+      </>
+    )
+  } else {
+    content = (
+      <ul className="grid">
+        {shown.map(pet => (
+          <li key={pet.id}>
+            <button className="tile" onClick={() => open(pet)} aria-label={`${pet.name}, открыть анкету`}>
+              <PetPhoto pet={pet} />
+            </button>
+            <div className="tile-text">
+              <p>{pet.description}</p>
+              <small>{pet.shelter.name}</small>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
   }
 
   return (
-    <main className="catalog">
-      <header className="catalog-header">
-        <div>
-          <small>ДАЙ ЛАПУ</small>
-          <h1>Ищут дом</h1>
+    <>
+      <div className="heading">
+        <h1>{matching ? 'Подбор питомца' : 'Поиск питомца'}</h1>
+        <button className="outline" onClick={onFilters}>
+          <Icon name="filter" />Фильтры{filtered && ' •'}
+        </button>
+      </div>
+      {!matching && (
+        <div className="switch">
+          <button className={onlyFavorites ? '' : 'active'} onClick={() => setOnlyFavorites(false)}>Все питомцы</button>
+          <button className={onlyFavorites ? 'active' : ''} onClick={() => setOnlyFavorites(true)}>
+            <Icon name="save" />Избранное
+          </button>
         </div>
-        {!adding && <button onClick={() => setAdding(true)}>Добавить питомца</button>}
-      </header>
-
-      {adding && <PetForm shelters={shelters} onCreated={created} onCancel={() => setAdding(false)} />}
-
-      <form className="filters" role="search" onSubmit={event => event.preventDefault()}>
-        <label>
-          Поиск
-          <input type="search" placeholder="Кличка или описание" {...filter('q')} />
-        </label>
-        <label>
-          Вид
-          <select {...filter('species')}>
-            <option value="">Любой</option>
-            {Object.entries(speciesLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label>
-          Город
-          <select {...filter('city')}>
-            <option value="">Любой</option>
-            {cities.map(city => <option key={city}>{city}</option>)}
-          </select>
-        </label>
-        <label>
-          Возраст
-          <select {...filter('age')}>
-            <option value="">Любой</option>
-            {ageRanges.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
-          </select>
-        </label>
-      </form>
-
-      {failed ? (
-        <p role="alert">
-          Не удалось загрузить питомцев.{' '}
-          <button className="secondary" onClick={() => setReloads(n => n + 1)}>Повторить</button>
-        </p>
-      ) : pets === null ? (
-        <p className="catalog-status">Загружаем питомцев…</p>
-      ) : pets.length === 0 ? (
-        <p className="catalog-status">
-          {filtered ? 'По этим фильтрам никого не нашлось.' : 'Пока никого нет. Добавьте первого питомца.'}
-        </p>
-      ) : (
-        <ul className="pets">
-          {pets.map(pet => <PetCard key={pet.id} pet={pet} />)}
-        </ul>
       )}
-    </main>
+      {content}
+    </>
   )
 }
