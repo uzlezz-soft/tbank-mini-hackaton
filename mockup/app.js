@@ -78,7 +78,7 @@ ${photo(p)}
 }
 function catalog(a){
   if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
-  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('go(7,'+p.id+')',icon('inbox')+'Отклики','secondary petResponses')+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
+  return '<div class="grid">'+(tab===2?ownedPets:a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('go(7,'+p.id+')',icon('inbox')+'Отклики','primary petResponses')+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
 function filterBar(){
   const chip=(label,clear,liked=false)=>label?
