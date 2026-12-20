@@ -28,6 +28,7 @@ services:
       Jwt__AccessMinutes: ${JWT_ACCESS_MINUTES:-15}
       Jwt__RefreshDays: ${JWT_REFRESH_DAYS:-30}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      Admin__Password: ${ADMIN_PASSWORD:-}
     ports:
       - '127.0.0.1:${APP_PORT:-8080}:8080'
 

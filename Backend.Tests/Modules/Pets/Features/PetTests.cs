@@ -15,6 +15,21 @@ public class PetTests
     }
 
     [TestMethod]
+    public void Editor_and_catalog_accept_the_same_species()
+    {
+        var editor = new PetInputValidator();
+        var catalog = new ListPets.Validator();
+        var pet = new PetInput("Снежок", "rabbit", 12, "Ручной", ["/seed/snow.jpg"], Guid.NewGuid(), "male");
+        var query = new ListPets.Request(null, null, null, null, null, null);
+        foreach (var species in new[] { "cat", "dog", "rabbit", "rodent", "bird", "reptile", "other" })
+        {
+            Assert.IsTrue(editor.Validate(pet with { Species = species }).IsValid, species);
+            Assert.IsTrue(catalog.Validate(query with { Species = species }).IsValid, species);
+        }
+        Assert.IsTrue(editor.Validate(pet with { Species = "dragon" }).FieldErrors().ContainsKey("species"));
+    }
+
+    [TestMethod]
     public void Rejects_missing_age_and_unsafe_gallery_with_form_field_keys()
     {
         var pet = new PetInput("Бим", "dog", null, "Щенок", ["/ok.jpg", "//host/photo"], Guid.NewGuid(), "male");
@@ -44,7 +59,7 @@ public class PetTests
         var validator = new ListPets.Validator();
         var query = new ListPets.Request("dog", "female", null, "0", "0", null);
         Assert.IsTrue(validator.Validate(query).IsValid);
-        var invalid = query with { Species = "bird", Sex = "unknown", MinAgeMonths = "12", MaxAgeMonths = "6" };
+        var invalid = query with { Species = "dragon", Sex = "unknown", MinAgeMonths = "12", MaxAgeMonths = "6" };
         CollectionAssert.AreEquivalent(new[] { "species", "sex", "maxAgeMonths" },
             validator.Validate(invalid).FieldErrors().Keys.ToArray());
         Assert.IsFalse(validator.Validate(query with { MinAgeMonths = "bad" }).IsValid);
@@ -79,12 +94,12 @@ public class PetTests
     }
 
     [TestMethod]
-    public void Adoption_accepts_each_contact_individually_and_ignores_blank_fields()
+    public void Adoption_needs_phone_telegram_or_email_and_ignores_blank_fields()
     {
         var validator = new Adopt.Validator();
         var empty = new Adopt.Request(" ", "", null, " ", "Комментарий").Normalize();
         CollectionAssert.AreEqual(new[] { "contacts" }, validator.Validate(empty).FieldErrors().Keys.ToArray());
-        Assert.IsTrue(validator.Validate(empty with { Name = "Иван" }).IsValid);
+        CollectionAssert.AreEqual(new[] { "contacts" }, validator.Validate(empty with { Name = "Иван" }).FieldErrors().Keys.ToArray());
         Assert.IsTrue(validator.Validate(empty with { Phone = "+79991234567" }).IsValid);
         Assert.IsTrue(validator.Validate(empty with { Telegram = "@ivan1" }).IsValid);
         Assert.IsTrue(validator.Validate(empty with { Telegram = "ivan_1" }).IsValid);

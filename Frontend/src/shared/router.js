@@ -10,6 +10,7 @@ const routes = [
   [/^\/responses$/, 'responses'],
   [/^\/report$/, 'report'],
   [/^\/account$/, 'account'],
+  [/^\/admin$/, 'admin'],
 ]
 
 export function parseRoute(pathname) {

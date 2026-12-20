@@ -194,7 +194,7 @@ namespace Backend.Modules.Pets.Migrations
                             Photos = new[] { "/seed/snow.jpg" },
                             Sex = "male",
                             ShelterId = new Guid("bc805aa6-41bc-42b6-b150-303a70ec3cc4"),
-                            Species = "other",
+                            Species = "rabbit",
                             Traits = new[] { "Ручной" },
                             WeightKg = 1.6m
                         });

@@ -33,12 +33,12 @@ export default function AdoptDialog({ pet, user, onDone, onClose }) {
     )
   }
 
-  const contactsError = missing ? 'Заполните хотя бы одно из четырёх полей.' : form.errors.contacts
+  const contactsError = missing ? 'Укажите телефон, Telegram или почту.' : form.errors.contacts
 
   return (
     <Modal title="Забрать домой" onClose={onClose}>
       <form onSubmit={submit} noValidate>
-        <p>Питомец — {pet.name}. Заполните хотя бы одно поле. Волонтёр свяжется с вами, чтобы договориться о знакомстве.</p>
+        <p>Питомец — {pet.name}. Оставьте телефон, Telegram или почту. Волонтёр свяжется с вами, чтобы договориться о знакомстве.</p>
         <Field label="ФИО" {...form.bind('name')} maxLength={100} autoComplete="name" error={form.errors.name} />
         <Field label="Телефон" {...form.bind('phone')} type="tel" placeholder="+79991234567" autoComplete="tel" error={form.errors.phone} />
         <Field label="Telegram" {...form.bind('telegram')} placeholder="@username" error={form.errors.telegram} />

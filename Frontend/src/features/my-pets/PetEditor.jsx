@@ -72,7 +72,7 @@ export default function PetEditor({ id, shelters, onDone }) {
 
   async function submit(event) {
     event.preventDefault()
-    const outcome = await form.submit(() => savePet(id, toPetRequest(form.values)))
+    const outcome = await form.submit(() => savePet(id, toPetRequest({ ...form.values, shelterId: form.values.shelterId || shelters[0]?.id })))
     if (outcome.ok) onDone()
   }
 
@@ -140,12 +140,6 @@ export default function PetEditor({ id, shelters, onDone }) {
               </Field>
               <Field label="Вес, кг" {...form.bind('weightKg')} type="number" min={0.1} max={200} step={0.1} inputMode="decimal" error={form.errors.weightKg} />
             </div>
-            <Field label="Приют" error={form.errors.shelterId}>
-              <select {...form.bind('shelterId')} required>
-                <option value="">Выберите приют</option>
-                {shelters.map(s => <option key={s.id} value={s.id}>{s.name}, {s.city}</option>)}
-              </select>
-            </Field>
             <Field label="История питомца" error={form.errors.description}>
               <textarea {...form.bind('description')} required maxLength={2000} placeholder="Расскажите о привычках питомца" />
             </Field>

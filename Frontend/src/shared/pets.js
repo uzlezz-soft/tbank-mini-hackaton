@@ -1,4 +1,4 @@
-export const speciesLabels = { cat: 'Кошка', dog: 'Собака', other: 'Другое' }
+export const speciesLabels = { cat: 'Кошка', dog: 'Собака', rabbit: 'Кролик', rodent: 'Грызун', bird: 'Птица', reptile: 'Рептилия', other: 'Другое' }
 
 export const sexLabels = { male: 'Мальчик', female: 'Девочка' }
 

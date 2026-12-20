@@ -7,7 +7,7 @@ REST + JSON, все пути под `/api`. Авторизация — суще�
 
 - Поля в camelCase, `id` — GUID, даты — ISO 8601 в UTC (`2026-12-20T09:30:00Z`).
 - Деньги — целые рубли (`int`), без копеек и дробей.
-- Перечисления — строки: `species` = `cat` | `dog` | `other`, `sex` = `male` | `female`,
+- Перечисления — строки: `species` = `cat` | `dog` | `rabbit` | `rodent` | `bird` | `reptile` | `other`, `sex` = `male` | `female`,
   `category` = `food` | `treatment` | `other`.
 - Ошибки валидации — 400 в формате `ValidationProblem`:
   `{ "title": "...", "status": 400, "errors": { "name": ["..."] } }`.
@@ -134,7 +134,7 @@ REST + JSON, все пути под `/api`. Авторизация — суще�
 { "name": "Иван Петров", "phone": "+79991234567", "telegram": "@ivan_petrov", "email": "ivan@example.com", "comment": "Есть опыт с кошками" }
 ```
 
-Все поля необязательные, но хотя бы одно из `name`, `phone`, `telegram`, `email` должно быть
+Все поля необязательные, но хотя бы один контакт — `phone`, `telegram` или `email` — должен быть
 непустым, иначе 400 с ключом `contacts`. Пустая строка считается отсутствием значения.
 
 | Поле | Правило |

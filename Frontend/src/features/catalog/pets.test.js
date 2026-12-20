@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chips, contactsRequest, filtersFromQuery, filtersToQuery, noFilters, petsQuery, stepId } from './pets.js'
+import { chips, contactsRequest, filtersFromQuery, filtersToQuery, noFilters, petsQuery, stepId, swipeStep } from './pets.js'
 
 test('petsQuery skips empty filters, maps age range and leaves likes to the browser', () => {
   assert.equal(petsQuery({ ...noFilters, q: '  ', liked: '1' }), '')
@@ -35,8 +35,15 @@ test('stepId wraps around both ends and starts from the first pet when current i
 })
 
 test('contactsRequest needs at least one contact and drops blank ones', () => {
-  assert.equal(contactsRequest({ name: ' ', phone: '', telegram: '', email: '' }), null)
+  assert.equal(contactsRequest({ name: 'Иван', phone: ' ', telegram: '', email: '' }), null)
   assert.deepEqual(contactsRequest({ name: '', phone: '', telegram: ' @ivan ', email: '' }), {
     name: null, phone: null, telegram: '@ivan', email: null,
   })
+})
+
+test('swipeStep turns a horizontal swipe into a step and ignores scrolling', () => {
+  assert.equal(swipeStep(-120, 10), 1)
+  assert.equal(swipeStep(90, -5), -1)
+  assert.equal(swipeStep(-120, 200), 0)
+  assert.equal(swipeStep(30, 0), 0)
 })

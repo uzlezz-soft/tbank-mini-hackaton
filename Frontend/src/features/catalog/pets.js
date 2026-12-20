@@ -6,7 +6,7 @@ export const ageRanges = [
   { id: 'adult', label: '4 года и старше', min: 48 },
 ]
 
-export const speciesPlural = { cat: 'Кошки', dog: 'Собаки', other: 'Другие' }
+export const speciesPlural = { cat: 'Кошки', dog: 'Собаки', rabbit: 'Кролики', rodent: 'Грызуны', bird: 'Птицы', reptile: 'Рептилии', other: 'Другие' }
 
 export const noFilters = { city: '', species: '', sex: '', age: '', liked: '', q: '' }
 
@@ -57,5 +57,10 @@ export function contactsRequest({ name, phone, telegram, email }) {
     telegram: telegram.trim() || null,
     email: email.trim() || null,
   }
-  return Object.values(request).some(Boolean) ? request : null
+  return request.phone || request.telegram || request.email ? request : null
+}
+
+export function swipeStep(dx, dy) {
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0
+  return dx < 0 ? 1 : -1
 }

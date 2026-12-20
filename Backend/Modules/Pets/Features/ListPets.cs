@@ -12,7 +12,7 @@ internal static class ListPets
     {
         public Validator()
         {
-            RuleFor(x => x.Species).Must(value => value is null or "cat" or "dog" or "other").WithMessage("Неизвестный вид.");
+            RuleFor(x => x.Species).Must(value => value is null || PetSpecies.All.Contains(value)).WithMessage("Неизвестный вид.");
             RuleFor(x => x.Sex).Must(value => value is null or "male" or "female").WithMessage("Неизвестный пол.");
             RuleFor(x => x.MinAgeMonths).Must(value => value == null || int.TryParse(value, out var min) && min >= 0)
                 .WithMessage("Укажите неотрицательное целое число.");

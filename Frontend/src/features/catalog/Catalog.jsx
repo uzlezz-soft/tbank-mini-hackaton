@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../../shared/Icon.jsx'
 import PetPhoto from '../../shared/PetPhoto.jsx'
 import { fetchPets } from './api.js'
-import { chips, noFilters, stepId } from './pets.js'
+import { chips, noFilters, stepId, swipeStep } from './pets.js'
 import PetProfile from './PetProfile.jsx'
 
 const likesKey = 'likes'
@@ -43,6 +43,13 @@ export default function Catalog({ view, filters, currentId, user, onFilters, onF
   const shown = pets && (filters.liked ? pets.filter(p => likes.includes(p.id)) : pets)
   const current = shown?.find(p => p.id === currentId) ?? shown?.[0]
   const step = delta => onSelect(stepId(shown, current.id, delta), { replace: true })
+  const touch = useRef(null)
+  function swiped(event) {
+    const start = touch.current
+    const end = event.changedTouches[0]
+    const delta = start && swipeStep(end.clientX - start.clientX, end.clientY - start.clientY)
+    if (delta && shown.length > 1) step(delta)
+  }
 
   useEffect(() => {
     if (!matching || !shown || shown.length < 2) return
@@ -75,7 +82,7 @@ export default function Catalog({ view, filters, currentId, user, onFilters, onF
   } else if (matching) {
     content = (
       <>
-        <article>
+        <article onTouchStart={event => { touch.current = event.touches[0] }} onTouchEnd={swiped}>
           <PetProfile key={current.id} pet={current} user={user} liked={likes.includes(current.id)}
             onLike={() => toggleLike(current.id)} onAdopted={() => setReloads(n => n + 1)} />
           {shown.length > 1 && (

@@ -17,8 +17,8 @@ internal static class Adopt
     {
         public Validator()
         {
-            RuleFor(x => x).Must(x => x.Name != null || x.Phone != null || x.Telegram != null || x.Email != null)
-                .WithMessage("Укажите имя, телефон, Telegram или почту.").OverridePropertyName("contacts");
+            RuleFor(x => x).Must(x => x.Phone != null || x.Telegram != null || x.Email != null)
+                .WithMessage("Укажите телефон, Telegram или почту.").OverridePropertyName("contacts");
             RuleFor(x => x.Name).MaximumLength(100).WithMessage("Не более 100 символов.");
             RuleFor(x => x.Phone).Matches(@"\A\+[1-9][0-9]{7,14}\z").WithMessage("Введите + и от 8 до 15 цифр.");
             RuleFor(x => x.Telegram).Matches(@"\A@?[a-zA-Z0-9_]{5,32}\z")

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Account from './features/account/Account.jsx'
+import Admin from './features/admin/Admin.jsx'
 import { initials, shortName } from './features/account/account.js'
 import { fetchMe } from './features/account/api.js'
 import LoginDialog from './features/account/LoginDialog.jsx'
@@ -80,6 +81,8 @@ export default function App() {
     )
   } else if (page === 'report') {
     content = <Report user={user} />
+  } else if (page === 'admin') {
+    content = <Admin />
   } else if (page === 'notFound') {
     content = (
       <section className="card notice">
