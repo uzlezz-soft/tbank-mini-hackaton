@@ -57,5 +57,10 @@ export function contactsRequest({ name, phone, telegram, email }) {
     telegram: telegram.trim() || null,
     email: email.trim() || null,
   }
-  return Object.values(request).some(Boolean) ? request : null
+  return request.phone || request.telegram || request.email ? request : null
+}
+
+export function swipeStep(dx, dy) {
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0
+  return dx < 0 ? 1 : -1
 }

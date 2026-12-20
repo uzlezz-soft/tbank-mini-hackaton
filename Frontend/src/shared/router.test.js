@@ -12,6 +12,7 @@ test('parseRoute maps every screen and reads ids', () => {
   assert.deepEqual(parseRoute('/responses'), { page: 'responses', id: null })
   assert.deepEqual(parseRoute('/report'), { page: 'report', id: null })
   assert.deepEqual(parseRoute('/account'), { page: 'account', id: null })
+  assert.deepEqual(parseRoute('/admin'), { page: 'admin', id: null })
 })
 
 test('parseRoute reports unknown paths', () => {

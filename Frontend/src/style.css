@@ -162,6 +162,7 @@ article, .photo { position: relative; }
 .response small { font-size: 14px; margin: 0; }
 .response button { font-size: 14px; padding: 10px 14px; }
 .response .remove { color: #b93950; }
+.admin-row { grid-template-columns: 1fr auto auto; }
 .response .remove:hover { background: #ffedf1; color: #b93950; }
 
 .form { max-width: 640px; margin: auto; }
@@ -250,8 +251,11 @@ textarea { min-height: 115px; resize: vertical; }
   .avatar { width: 31px; height: 31px; font-size: 12px; }
 }
 @media (max-width: 600px) {
-  body { --rail: 65px; --top: 62px; }
-  .rail button { white-space: normal; font-size: 10px; line-height: 1.2; overflow-wrap: anywhere; }
+  body { --rail: 0px; --top: 62px; --nav: 64px; padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom)); }
+  .rail { inset: auto 0 0 0; width: auto; height: calc(var(--nav) + env(safe-area-inset-bottom)); flex-direction: row; gap: 0; padding: 4px 2px env(safe-area-inset-bottom); border-right: none; border-top: 1px solid var(--line); overflow: visible; }
+  .rail button { flex: 1 1 0; min-width: 0; padding: 6px 0; gap: 3px; font-size: 10px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rail svg { width: 22px; height: 22px; }
+  .profile .actions { bottom: calc(var(--nav) + env(safe-area-inset-bottom)); left: 0; }
   .heading { gap: 10px; margin-bottom: 16px; }
   .heading h1 { font-size: 20px; }
   .heading button { padding: 8px; font-size: 12px; }
