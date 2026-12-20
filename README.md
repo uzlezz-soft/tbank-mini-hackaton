@@ -1,85 +1,133 @@
-## Docker Compose
+# 🐾 Лапки — «Дай Лапу»
 
-From the repository root, copy `.example.env` to `.env` if it does not already exist.
-Set `POSTGRES_PASSWORD` to a random hex string and `JWT_SIGNING_KEY` to a separate
-random Base64 key (`openssl rand -base64 32`) before starting. Never commit `.env`.
+Сервис, где приюты находят животным семьи, а люди — друга.
+Листайте анкеты, ставьте лайки, оставляйте заявку «Забрать домой»
+и жертвуйте в общий сбор с честным отчётом о тратах.
+
+**Стек:** React 19 + Vite · .NET 10 Minimal API · PostgreSQL · Docker Compose
+
+---
+
+## 🚀 Быстрый старт
+
+Нужен только **Docker** с Compose.
+
+```sh
+git clone https://github.com/uzlezz-soft/tbank-mini-hackaton.git && cd tbank-mini-hackaton
+cp .example.env .env
+```
+
+Заполните в `.env` два секрета:
+
+| Переменная | Что вписать |
+| --- | --- |
+| `POSTGRES_PASSWORD` | любая случайная строка, например `openssl rand -hex 16` |
+| `JWT_SIGNING_KEY` | случайный ключ: `openssl rand -base64 32` |
+
+Запустите:
 
 ```sh
 docker compose up --build -d
 ```
 
-Open http://localhost:8080 (override `APP_PORT` in `.env`). ASP.NET Core serves
-the built React app and falls back to `index.html` for client routes.
-PostgreSQL is only exposed on the Compose network. The backend applies EF Core
-migrations on startup. The `accounts`, `pets` and `donations` schemas are independent.
+Откройте **http://localhost:8080** — готово. Фронтенд собирается внутри образа
+бэкенда, миграции и демо-данные применяются сами при старте.
 
-## Дай Лапу API
+Остановить: `docker compose down` (данные сохраняются в томе).
+Начать с чистой базы: `docker compose down --volumes` — **удалит все данные**.
 
-See [API.md](API.md) for request and response examples. A fresh database includes
-two shelters, five pets with local photos, three donations and two expenses.
-The opening balance is 2,000 ₽. No payments are processed.
+---
 
-The new Pets and Donations migrations require a fresh database. For a disposable
-local stack, `docker compose down --volumes` deletes **all project data**, including
-accounts. Then start Compose again.
+## 🧭 Сценарий для проверки
 
-Browse `/api/shelters`, `/api/pets` and `/api/report` without a login. Adoption
-requests and simulated donations are public. To create, edit or delete pets or
-record expenses, use a bearer token from the Accounts API below. Only the pet's
-author can view contacts at `GET /api/adoption-requests/mine` or remove a request
-with `DELETE /api/adoption-requests/{id}`. The public catalog shows only the count.
+1. **Каталог** — главная «Подбор»: листайте стрелками, клавишами ← → или свайпом на телефоне.
+   «Поиск» показывает всех сеткой, ищет по кличке и породе, фильтры — по городу, виду, полу, возрасту и лайкам.
+2. **Добавить питомца** — «Войти» → «Зарегистрироваться» → «Питомцы» → «Добавить питомца».
+3. **Пожертвовать** — кнопка в шапке, сумма сразу видна в отчёте.
+4. **Отчётность** — собрано, потрачено, остаток, все траты и графики.
+5. **Перезапуск** — `docker compose restart`, данные на месте.
 
-When creating EF migrations, specify `--context AccountsDb`, `--context PetsDb`
-or `--context DonationsDb` and the corresponding module's migrations directory.
+---
 
-Demo photos from Unsplash: [Барсик](https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba),
+## ✨ Что умеет
+
+| Для всех | Для волонтёров |
+| --- | --- |
+| Подбор питомца с галереей фото | Свои анкеты: добавить, изменить, удалить |
+| Поиск, фильтры, лайки | Загрузка фото (JPEG, PNG, WebP до 5 МБ) |
+| Заявка «Забрать домой» — телефон, Telegram или почта | «Отклики» с контактами и фильтром по питомцу |
+| Пожертвование в общий сбор (симуляция) | Добавление трат в отчёт |
+| Честный отчёт с графиками | Профиль и смена пароля |
+
+Ещё: адреса страниц в URL и работающая кнопка «Назад», адаптация под телефон
+с нижним меню, Telegram-бот и админка учётных записей.
+
+---
+
+## ⚙️ Необязательные настройки
+
+| Переменная | Зачем |
+| --- | --- |
+| `APP_PORT` | порт сайта, по умолчанию `8080` |
+| `ADMIN_PASSWORD` | пароль админки **`/admin`**: список учётных записей, новый пароль, удаление. Пусто — админка выключена |
+| `TELEGRAM_BOT_TOKEN` | токен бота. Пусто — бот выключен |
+
+**Telegram-бот:** `/start` — подписка на новых питомцев, `/pets` — пять последних, `/stop` — отписка.
+Один токен — один запущенный экземпляр.
+
+`.env` не коммитится: секреты живут только там.
+
+---
+
+## 🗂 Устройство
+
+```
+Frontend/            React: features/<фича>/ — каталог, мои питомцы, отклики, отчёт, аккаунт, админка
+Backend/Modules/     модульный монолит: Accounts, Pets, Donations — у каждого свои таблицы и миграции
+Backend.Tests/       юнит-тесты бэкенда
+API.md               контракт API
+mockup/              макет интерфейса
+```
+
+**Тесты:**
+
+```sh
+dotnet test Backend/Backend.slnx
+cd Frontend && npm ci && node --test
+```
+
+<details>
+<summary><b>API и авторизация</b></summary>
+
+Полный контракт с примерами — в [API.md](API.md).
+
+Без входа доступны `/api/pets`, `/api/shelters`, `/api/report`, заявки и пожертвования.
+Остальное требует `Authorization: Bearer <accessToken>`.
+
+| Метод | Путь | Что делает |
+| --- | --- | --- |
+| POST | `/api/auth/register` | регистрация, возвращает пару токенов |
+| POST | `/api/auth/login` | вход |
+| POST | `/api/auth/refresh` | новая пара токенов, refresh-токен одноразовый |
+| GET / PUT | `/api/auth/me` | профиль |
+| POST | `/api/auth/password` | смена пароля, закрывает другие сессии |
+| POST | `/api/auth/logout` | выход, сессия закрывается сразу |
+
+Почта уникальна без учёта регистра, телефон — `+` и 8–15 цифр,
+имя — «Фамилия Имя», пароль — 12–128 символов.
+Ошибки: 400 — проверка полей, 401 — неверный вход или токен, 409 — почта занята, 429 — слишком часто.
+
+Для `dotnet run` без Compose задайте `ConnectionStrings__DefaultConnection`
+и `Jwt__Issuer`, `Jwt__Audience`, `Jwt__SigningKey`: процесс не читает `.env`.
+Новые миграции создаются с `--context AccountsDb`, `PetsDb` или `DonationsDb`.
+
+</details>
+
+---
+
+Фото демо-питомцев — Unsplash:
+[Барсик](https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba),
 [Лада](https://images.unsplash.com/photo-1552053831-71594a27632d),
 [Рыжуля](https://images.unsplash.com/photo-1573865526739-10659fec78a5),
 [Бим](https://images.unsplash.com/photo-1587300003388-59208cc962cb),
 [Снежок](https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308).
-
-Run `docker compose down` to stop the stack. The named volume retains the database.
-Postgres initialization variables only apply to an empty volume. Check for major
-version upgrades before pulling a new `postgres:latest` image with existing data.
-
-## Telegram
-
-Set `TELEGRAM_BOT_TOKEN` in the server's `.env` and recreate the backend container.
-Leave it empty to disable the bot. Run only one polling instance per token.
-In a private chat, `/start` subscribes to new pets, `/pets` lists the latest five,
-and `/stop` deletes the subscription. Buttons open the pet on https://uzlezz.net
-where visitors can apply with «Забрать домой». The bot stores chat IDs and notification
-timestamps in PostgreSQL and never receives adoption contacts.
-
-## Accounts API
-
-Use JSON over HTTPS outside local development. Endpoints under `/api/auth`:
-
-| Method | Path | Input | Success |
-| --- | --- | --- | --- |
-| POST | `/register` | `email`, `phoneNumber`, `name`, `password` | Token pair |
-| POST | `/login` | `email`, `password` | New session and token pair |
-| POST | `/refresh` | `refreshToken` | Replacement token pair |
-| GET | `/me` | Bearer access token | Own `id`, `email`, `phoneNumber`, `name` |
-| PUT | `/me` | Bearer token, `email`, `phoneNumber`, `name` | Updated profile |
-| POST | `/password` | Bearer token, `currentPassword`, `newPassword` | 204, revokes other sessions |
-| POST | `/logout` | Bearer access token | 204; immediately revokes this session |
-
-Email is unique and case-insensitive. Use `+` and 8–15 digits for `phoneNumber`,
-`Фамилия Имя` (e.g. `Иванов Иван`) for `name`, and 12–128 characters for `password`.
-Contact details are self-reported, not verified. Invalid registration returns 400,
-duplicate email 409, invalid credentials or tokens 401, and rate limiting 429.
-
-Token responses contain `accessToken`, `accessExpiresAt`, `refreshToken` and
-`refreshExpiresAt`. Send `Authorization: Bearer <accessToken>` for protected routes.
-Refresh once at a time, replace both tokens after success and keep them out of logs.
-Refresh tokens are single-use. Rotation does not extend the original session deadline.
-An earlier access token remains valid until expiry, logout or session revocation. Each authenticated
-request checks the session in PostgreSQL. New endpoints require authentication by default.
-
-Compose maps `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_SIGNING_KEY`, `JWT_ACCESS_MINUTES`
-(1–60, default 15) and `JWT_REFRESH_DAYS` (1–365, default 30) to ASP.NET settings.
-For `dotnet run` without Compose, export `Jwt__Issuer`, `Jwt__Audience`,
-`Jwt__SigningKey`, `Jwt__AccessMinutes`, `Jwt__RefreshDays` and
-`ConnectionStrings__DefaultConnection` pointing at a reachable PostgreSQL database.
-The .NET process does not load `.env` directly.
