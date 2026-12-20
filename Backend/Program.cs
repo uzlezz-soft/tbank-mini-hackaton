@@ -51,5 +51,6 @@ app.MapFallbackToFile("{**path}", "index.html").AllowAnonymous();
 
 await app.MigrateAccountsAsync();
 await app.MigratePetsAsync();
+await app.SeedTestPetsAsync();
 await app.MigrateDonationsAsync();
 app.Run();
