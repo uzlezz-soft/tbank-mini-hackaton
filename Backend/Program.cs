@@ -42,8 +42,6 @@ app.Use(async (context, next) =>
 app.MapAccounts();
 app.MapPets();
 app.MapDonations();
-app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
-app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
 app.MapFallback("/seed/{**path}", () => Results.NotFound()).AllowAnonymous();
