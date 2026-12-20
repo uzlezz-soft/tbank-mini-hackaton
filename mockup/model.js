@@ -2,8 +2,11 @@ function hasContact(values) {
   return values.some(value => value.trim() !== '')
 }
 
-function responsesFor(responses, ownedPets) {
-  return responses.filter(response => ownedPets.some(pet => pet.id === response.petId))
+function responsesFor(responses, ownedPets, petId = null) {
+  return responses.filter(response =>
+    (petId === null || response.petId === petId) &&
+    ownedPets.some(pet => pet.id === response.petId)
+  )
 }
 
 function totals(raised, expenses) {

@@ -38,6 +38,7 @@ namespace Backend.Modules.Donations.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Title = table.Column<string>(type: "text", nullable: false),
                     Amount = table.Column<int>(type: "integer", nullable: false),
                     Category = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false),
@@ -50,12 +51,23 @@ namespace Backend.Modules.Donations.Migrations
 
             migrationBuilder.InsertData(
                 schema: "donations",
-                table: "Expenses",
-                columns: new[] { "Id", "Amount", "Category", "Description", "SpentAt" },
+                table: "Donations",
+                columns: new[] { "Id", "Amount", "Comment", "CreatedAt", "DonorName" },
                 values: new object[,]
                 {
-                    { new Guid("45c7bf65-872f-42df-b94e-d63350818c21"), 1800, "treatment", "Прививки для котят", new DateOnly(2026, 12, 16) },
-                    { new Guid("6c39b7bd-671c-414f-a323-506b3003070e"), 3200, "food", "Корм для собак, 20 кг", new DateOnly(2026, 12, 18) }
+                    { new Guid("19074630-f742-4d9c-b931-342809d70d22"), 2500, null, new DateTime(2026, 12, 15, 12, 0, 0, 0, DateTimeKind.Utc), "Аноним" },
+                    { new Guid("3d42b935-5dad-44eb-89a9-778cf054095a"), 1500, "На прививки", new DateTime(2026, 12, 17, 14, 0, 0, 0, DateTimeKind.Utc), "Иван" },
+                    { new Guid("80b943af-1aae-4dce-ac01-305222418105"), 3000, "На корм", new DateTime(2026, 12, 13, 10, 0, 0, 0, DateTimeKind.Utc), "Мария" }
+                });
+
+            migrationBuilder.InsertData(
+                schema: "donations",
+                table: "Expenses",
+                columns: new[] { "Id", "Amount", "Category", "Description", "SpentAt", "Title" },
+                values: new object[,]
+                {
+                    { new Guid("45c7bf65-872f-42df-b94e-d63350818c21"), 1800, "treatment", "Прививки для котят", new DateOnly(2026, 12, 16), "Вакцинация" },
+                    { new Guid("6c39b7bd-671c-414f-a323-506b3003070e"), 3200, "food", "Сухой корм на месяц, 20 кг", new DateOnly(2026, 12, 18), "Корм для собак" }
                 });
 
             migrationBuilder.CreateIndex(

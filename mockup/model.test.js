@@ -21,3 +21,12 @@ test('Волонтёр видит все отклики на своих пито
   assert.deepEqual(responsesFor(responses, [{id: 2}]), [responses[0], responses[2]])
   assert.deepEqual(responsesFor(responses, []), [])
 })
+
+test('Фильтр по питомцу сохраняет все его отклики и исключает чужих питомцев', () => {
+  const pets = [{id: 0}, {id: 1}, {id: 2}]
+  const entries = [{petId: 0}, {petId: 1}, {petId: 0}, {petId: 3}]
+  assert.deepEqual(responsesFor(entries, pets, 0), [entries[0], entries[2]])
+  assert.deepEqual(responsesFor(entries, pets, 2), [])
+  assert.deepEqual(responsesFor(entries, pets, 3), [])
+  assert.deepEqual(responsesFor(entries, pets, null), entries.slice(0, 3))
+})

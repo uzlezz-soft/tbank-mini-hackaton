@@ -28,6 +28,30 @@ public class RegisterTests
     }
 
     [TestMethod]
+    public void Profile_update_uses_registration_rules_and_normalization()
+    {
+        var profile = new ProfileInput(Valid.Email, Valid.PhoneNumber, Valid.Name);
+        var validator = new UpdateProfile.Validator();
+        Assert.IsTrue(validator.Validate(profile).IsValid);
+        Assert.AreEqual("ivan@example.org", profile.NormalizedEmail);
+        Assert.AreEqual("Иванов Иван", profile.NormalizedName);
+        var invalid = profile with { Email = "abc", PhoneNumber = "123", Name = "Иван" };
+        CollectionAssert.AreEquivalent(new[] { "email", "phoneNumber", "name" },
+            validator.Validate(invalid).FieldErrors().Keys.ToArray());
+    }
+
+    [TestMethod]
+    public void Password_change_requires_current_password_and_limits_new_length()
+    {
+        var validator = new ChangePassword.Validator();
+        foreach (var length in new[] { 12, 128 })
+            Assert.IsTrue(validator.Validate(new ChangePassword.Request(Valid.Password, new string('a', length))).IsValid);
+        foreach (var length in new[] { 11, 129 })
+            CollectionAssert.AreEquivalent(new[] { "currentPassword", "newPassword" },
+                validator.Validate(new ChangePassword.Request(null, new string('a', length))).FieldErrors().Keys.ToArray());
+    }
+
+    [TestMethod]
     public void Login_and_refresh_reject_missing_or_truncated_credentials()
     {
         var login = new Login.Validator();

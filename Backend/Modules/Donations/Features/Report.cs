@@ -6,7 +6,7 @@ namespace Backend.Modules.Donations.Features;
 internal static class Report
 {
     internal sealed record RecentDonation(Guid Id, int Amount, string DonorName, string? Comment, DateTime CreatedAt);
-    internal sealed record ExpenseItem(Guid Id, int Amount, string Category, string Description, DateOnly SpentAt);
+    internal sealed record ExpenseItem(Guid Id, string Title, int Amount, string Category, string Description, DateOnly SpentAt);
     internal sealed record DailyTotal(DateOnly Date, long Amount);
     internal sealed record Response(long Raised, long Spent, long Balance, int DonationsCount,
         CategoryTotal[] SpentByCategory, List<RecentDonation> RecentDonations, List<ExpenseItem> Expenses,
@@ -28,7 +28,7 @@ internal static class Report
         var recentDonations = await db.Donations.OrderByDescending(d => d.CreatedAt).Take(10)
             .Select(d => new RecentDonation(d.Id, d.Amount, d.DonorName, d.Comment, d.CreatedAt)).ToListAsync(ct);
         var expenses = await db.Expenses.OrderByDescending(e => e.SpentAt)
-            .Select(e => new ExpenseItem(e.Id, e.Amount, e.Category, e.Description, e.SpentAt)).ToListAsync(ct);
+            .Select(e => new ExpenseItem(e.Id, e.Title, e.Amount, e.Category, e.Description, e.SpentAt)).ToListAsync(ct);
         await snapshot.CommitAsync(ct);
 
         var raised = days.Sum(d => d.Amount);
