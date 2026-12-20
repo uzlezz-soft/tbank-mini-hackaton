@@ -72,16 +72,26 @@ function catalog(a){
   if(!a.length&&tab!==2)return '<section>Питомцев не найдено. '+btn('resetFilters()','Показать всех','secondary')+'</section>'
   return '<div class="grid">'+(tab===2?pets.slice(1,4):a).map(p=>`<div>${btn('openPet('+p.id+')',photo(p,true),'tile')}${tab===2?'<footer>'+btn('edit('+p.id+')',icon('edit')+'Изменить')+round('removePet('+p.id+')','trash','Удалить')+'</footer>':''}</div>`).join('')+'</div>'
 }
+function filterBar(){
+  const chip=(label,clear,liked=false)=>label?
+    `<button type="button" class="chip${liked?' liked':''}" aria-label="Снять фильтр «${label}»" onclick="${clear};render()">${liked?icon('heart'):''}${label}${icon('close')}</button>`:''
+  return `<div class="filterBar">
+    ${btn('filters()',icon('filter')+'Фильтры','outline')}
+    ${chip(city,"city=''")}
+    ${chip(kind,"kind=''")}
+    ${chip(sex,"sex=''")}
+    ${chip(onlyLiked&&'Понравившиеся мне','onlyLiked=false',true)}
+  </div>`
+}
 function render(){
 let a=list()
 if(!a.includes(pets[index])&&a.length)index=a[0].id
 document.querySelector('header').innerHTML=`<div>${btn('go(0)',icon('paw')+'Лапки','logo')}<aside>${(tab===4?'':btn('filters(true)',icon('pin')+(city||'Все города')+icon('down')))}${btn('go(3)','<i>АК</i> Анна '+icon('down'),'account')}</aside></div>`
 document.querySelector('nav').innerHTML=[['heart','Подбор'],['search','Поиск'],['paw','Мои питомцы'],['user','Аккаунт']].map(([k,v],i)=>btn('go('+i+')',icon(k)+v,i===(tab===4?2:tab)?'active':'')).join('')
-let tools=tab<2?btn('filters()',icon('filter')+'Фильтры'+(kind||city||sex||onlyLiked?' •':''),'outline'):tab===2?btn('edit()',icon('plus')+'Добавить питомца','primary'):''
+let tools=tab<2?filterBar():tab===2?btn('edit()',icon('plus')+'Добавить питомца','primary'):''
 let title=['Подбор питомца','Поиск питомца','Мои питомцы','Аккаунт'][tab]
 let html=`<div class="heading"><h1>${title}</h1>${tools}</div>`
 if(tab===1)html+=`<label class="search">${icon('search')}<input type="search" aria-label="Поиск по кличке или породе" placeholder="Кличка или порода" oninput="searchPets(this.value)"></label>`
-if(tab<2&&onlyLiked)html+=btn('onlyLiked=false;render()',icon('heart')+'Понравившиеся мне'+icon('close'),'liked')
 if(tab===4){
   main.innerHTML=editor(pets[editing])
   drawPhotos()
