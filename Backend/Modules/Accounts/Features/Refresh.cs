@@ -1,3 +1,4 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.Accounts.Features;
@@ -6,11 +7,23 @@ internal static class Refresh
 {
     internal sealed record Request(string? RefreshToken);
 
-    public static async Task<IResult> Handle(Request request, AccountsDb db, JwtSettings settings,
+    internal sealed class Validator : AbstractValidator<Request>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.RefreshToken).NotNull().Length(43);
+        }
+    }
+
+    private static readonly Validator Rules = new();
+
+    public static void Map(RouteGroupBuilder group) => group.MapPost("/refresh", Handle);
+
+    private static async Task<IResult> Handle(Request request, AccountsDb db, JwtSettings settings,
         TimeProvider clock, CancellationToken ct)
     {
-        if (request.RefreshToken is not { Length: 43 }) return Results.Unauthorized();
-        var hash = Tokens.Hash(request.RefreshToken);
+        if (!Rules.Validate(request).IsValid) return Results.Unauthorized();
+        var hash = Tokens.Hash(request.RefreshToken!);
         var session = await db.Sessions.SingleOrDefaultAsync(s => s.RefreshHash == hash, ct);
         var now = clock.GetUtcNow();
         if (session is null || session.ExpiresAt <= now) return Results.Unauthorized();

@@ -2,9 +2,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Modules.Donations;
 
-internal sealed record Donation(Guid Id, int Amount, string DonorName, string? Comment, DateTime CreatedAt);
-internal sealed record Expense(Guid Id, int Amount, string Category, string Description, DateOnly SpentAt);
-
 internal sealed class DonationsDb(DbContextOptions<DonationsDb> options) : DbContext(options)
 {
     public DbSet<Donation> Donations => Set<Donation>();

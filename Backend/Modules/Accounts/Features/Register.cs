@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
+using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -10,28 +11,40 @@ internal static class Register
 {
     internal sealed record Request(string? Email, string? PhoneNumber, string? Name, string? Password);
 
-    internal static Account? Validate(Request request)
+    internal sealed class Validator : AbstractValidator<Request>
     {
-        var email = request.Email?.Trim().ToLowerInvariant();
-        var phone = request.PhoneNumber?.Trim();
-        var name = request.Name?.Trim();
-        if (email is not { Length: <= 254 } || !new EmailAddressAttribute().IsValid(email) ||
-            email.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)) ||
-            phone is null || !Regex.IsMatch(phone, @"\A\+[1-9][0-9]{7,14}\z") ||
-            name is not { Length: <= 150 } ||
-            !Regex.IsMatch(name, @"\A\p{L}+(?:[-'’]\p{L}+)* +\p{L}+(?:[-'’]\p{L}+)*\z") ||
-            string.IsNullOrWhiteSpace(request.Password) || request.Password.Length is < 12 or > 128)
-            return null;
-
-        return new Account { Email = email, PhoneNumber = phone, Name = Regex.Replace(name, " +", " ") };
+        public Validator()
+        {
+            RuleFor(x => x.Email).Must(email => email?.Trim() is { Length: <= 254 } value &&
+                new EmailAddressAttribute().IsValid(value) && !value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c)))
+                .WithMessage("Введите корректную электронную почту.");
+            RuleFor(x => x.PhoneNumber).Must(phone => phone != null && Regex.IsMatch(phone.Trim(), @"\A\+[1-9][0-9]{7,14}\z"))
+                .WithMessage("Введите + и от 8 до 15 цифр.");
+            RuleFor(x => x.Name).Must(name => name?.Trim() is { Length: <= 150 } value &&
+                Regex.IsMatch(value, @"\A\p{L}+(?:[-'’]\p{L}+)* +\p{L}+(?:[-'’]\p{L}+)*\z"))
+                .WithMessage("Введите фамилию и имя до 150 символов.");
+            RuleFor(x => x.Password).Must(p => !string.IsNullOrWhiteSpace(p) && p.Length is >= 12 and <= 128)
+                .WithMessage("Пароль должен содержать от 12 до 128 символов.");
+        }
     }
 
-    public static async Task<IResult> Handle(Request request, AccountsDb db, IPasswordHasher<Account> hasher,
+    internal static Account CreateAccount(Request request) => new()
+    {
+        Email = request.Email!.Trim().ToLowerInvariant(),
+        PhoneNumber = request.PhoneNumber!.Trim(),
+        Name = Regex.Replace(request.Name!.Trim(), " +", " ")
+    };
+
+    private static readonly Validator Rules = new();
+
+    public static void Map(RouteGroupBuilder group) => group.MapPost("/register", Handle);
+
+    private static async Task<IResult> Handle(Request request, AccountsDb db, IPasswordHasher<Account> hasher,
         Tokens tokens, CancellationToken ct)
     {
-        var account = Validate(request);
-        if (account is null)
-            return Results.BadRequest("Provide email, phoneNumber (+ and 8-15 digits), name (Фамилия Имя) and password (12-128 characters).");
+        var validation = Rules.Validate(request);
+        if (!validation.IsValid) return Results.ValidationProblem(validation.FieldErrors());
+        var account = CreateAccount(request);
         account.PasswordHash = hasher.HashPassword(account, request.Password!);
         db.Accounts.Add(account);
         var pair = tokens.Start(account.Id);

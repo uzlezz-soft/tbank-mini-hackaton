@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -8,20 +8,26 @@ internal static class Adopt
 {
     internal sealed record Request(string? Name, string? Phone, string? Comment);
 
-    internal static Dictionary<string, string[]> Validate(Request input)
+    internal sealed class Validator : AbstractValidator<Request>
     {
-        var errors = new Dictionary<string, string[]>();
-        if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 100) errors["name"] = ["Введите имя до 100 символов."];
-        if (input.Phone is null || !Regex.IsMatch(input.Phone, @"\A\+[1-9][0-9]{7,14}\z"))
-            errors["phone"] = ["Введите + и от 8 до 15 цифр."];
-        if (input.Comment?.Length > 500) errors["comment"] = ["Не более 500 символов."];
-        return errors;
+        public Validator()
+        {
+            RuleFor(x => x.Name).Must(name => !string.IsNullOrWhiteSpace(name) && name.Length <= 100)
+                .WithMessage("Введите имя до 100 символов.");
+            RuleFor(x => x.Phone).NotNull().Matches(@"\A\+[1-9][0-9]{7,14}\z")
+                .WithMessage("Введите + и от 8 до 15 цифр.");
+            RuleFor(x => x.Comment).MaximumLength(500).WithMessage("Не более 500 символов.");
+        }
     }
 
-    public static async Task<IResult> Handle(Guid id, Request input, PetsDb db, CancellationToken ct)
+    private static readonly Validator Rules = new();
+
+    public static void Map(RouteGroupBuilder group) => group.MapPost("/{id:guid}/adoption-requests", Handle).AllowAnonymous();
+
+    private static async Task<IResult> Handle(Guid id, Request input, PetsDb db, CancellationToken ct)
     {
-        var errors = Validate(input);
-        if (errors.Count > 0) return Results.ValidationProblem(errors);
+        var validation = Rules.Validate(input);
+        if (!validation.IsValid) return Results.ValidationProblem(validation.FieldErrors());
         db.AdoptionRequests.Add(new(Guid.NewGuid(), id, input.Name!.Trim(), input.Phone!, input.Comment));
         try
         {
