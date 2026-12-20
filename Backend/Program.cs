@@ -1,11 +1,16 @@
 using Backend.Modules.Accounts;
+using Backend.Modules.Donations;
+using Backend.Modules.Pets;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
 builder.Services.AddAccounts(builder.Configuration);
+builder.Services.AddPets(builder.Configuration);
+builder.Services.AddDonations(builder.Configuration);
 
 var app = builder.Build();
 
@@ -20,7 +25,26 @@ app.UseStaticFiles();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next(context);
+    }
+    catch (BadHttpRequestException ex) when (ex.StatusCode == 400 && !context.Response.HasStarted)
+    {
+        var path = (ex.InnerException as System.Text.Json.JsonException)?.Path;
+        var field = path?.TrimStart('$', '.').Split('[', '.')[0];
+        if (string.IsNullOrEmpty(field)) field = "body";
+        await Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            [field] = ["Проверьте формат значения."]
+        }).ExecuteAsync(context);
+    }
+});
 app.MapAccounts();
+app.MapPets();
+app.MapDonations();
 
 var summaries = new[]
 {
@@ -42,6 +66,8 @@ app.MapGet("/weatherforecast", () =>
 .WithName("GetWeatherForecast").AllowAnonymous();
 
 await app.MigrateAccountsAsync();
+await app.MigratePetsAsync();
+await app.MigrateDonationsAsync();
 app.Run();
 
 internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
