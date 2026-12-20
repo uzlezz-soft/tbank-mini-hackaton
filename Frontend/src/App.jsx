@@ -99,12 +99,15 @@ export default function App() {
   } else if (page === 'mine') {
     content = (
       <MyPets onAdd={() => navigate('/my-pets/new')} onEdit={petId => navigate(`/my-pets/${petId}/edit`)}
-        onOpen={petId => navigate(`/pets/${petId}`)} />
+        onOpen={petId => navigate(`/pets/${petId}`)} onResponses={petId => navigate(`/responses?pet=${petId}`)} />
     )
   } else if (page === 'editor') {
     content = <PetEditor key={id ?? 'new'} id={id} shelters={shelters} onDone={() => navigate('/my-pets')} />
   } else if (page === 'responses') {
-    content = <Responses />
+    content = (
+      <Responses petId={new URLSearchParams(place.search).get('pet')}
+        onPetChange={petId => navigate(`/responses${petId ? `?pet=${petId}` : ''}`)} />
+    )
   } else {
     content = <Account user={user} onUser={setUser} onSignedOut={signedOut} />
   }

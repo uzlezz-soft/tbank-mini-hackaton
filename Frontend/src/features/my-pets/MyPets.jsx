@@ -26,7 +26,7 @@ function DeleteDialog({ pet, onDeleted, onClose }) {
   )
 }
 
-export default function MyPets({ onAdd, onEdit, onOpen }) {
+export default function MyPets({ onAdd, onEdit, onOpen, onResponses }) {
   const [pets, setPets] = useState(null)
   const [failed, setFailed] = useState(false)
   const [reloads, setReloads] = useState(0)
@@ -72,6 +72,9 @@ export default function MyPets({ onAdd, onEdit, onOpen }) {
               <PetPhoto pet={pet} />
             </button>
             <footer className="tile-actions">
+              <button className="secondary petResponses" onClick={() => onResponses(pet.id)}>
+                <Icon name="inbox" />Отклики{pet.adoptionRequestsCount > 0 && ` · ${pet.adoptionRequestsCount}`}
+              </button>
               <button onClick={() => onEdit(pet.id)}><Icon name="edit" />Изменить</button>
               <button className="round danger" aria-label={`Удалить ${pet.name}`} title="Удалить" onClick={() => setDeleting(pet)}>
                 <Icon name="trash" />

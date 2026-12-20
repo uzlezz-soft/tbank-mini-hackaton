@@ -6,6 +6,7 @@ import { errorMessage } from '../../shared/forms.js'
 import { speciesLabels } from '../../shared/pets.js'
 
 const fetchResponses = () => authFetch('/api/adoption-requests/mine').then(result)
+const fetchMyPets = () => authFetch('/api/pets/mine').then(result)
 const deleteResponse = id => authFetch(`/api/adoption-requests/${id}`, { method: 'DELETE' }).then(result)
 
 const contactRows = [['ФИО', 'name'], ['Телефон', 'phone'], ['Telegram', 'telegram'], ['Электронная почта', 'email'], ['Комментарий', 'comment']]
@@ -45,8 +46,9 @@ function DeleteDialog({ response, onDeleted, onClose }) {
   )
 }
 
-export default function Responses() {
+export default function Responses({ petId, onPetChange }) {
   const [responses, setResponses] = useState(null)
+  const [pets, setPets] = useState([])
   const [failed, setFailed] = useState(false)
   const [reloads, setReloads] = useState(0)
   const [showing, setShowing] = useState(null)
@@ -60,6 +62,10 @@ export default function Responses() {
       .catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [reloads])
+
+  useEffect(() => {
+    fetchMyPets().then(outcome => { if (outcome.ok) setPets(outcome.data) }, () => {})
+  }, [])
 
   function deleted() {
     setDeleting(null)
@@ -77,9 +83,10 @@ export default function Responses() {
   } else if (!responses) {
     content = <p className="status">Загружаем…</p>
   } else {
+    const shown = petId ? responses.filter(r => r.pet.id === petId) : responses
     content = (
-      <section className="card responses">
-        {responses.length === 0 ? <p>На ваших питомцев пока нет откликов.</p> : responses.map(response => (
+      <section className="card responses" aria-live="polite">
+        {shown.length === 0 ? <p>{petId ? 'На этого питомца пока нет откликов.' : 'На ваших питомцев пока нет откликов.'}</p> : shown.map(response => (
           <div className="response" key={response.id}>
             <img src={response.pet.photo} alt="" />
             <div><b>{response.pet.name}</b><small>{speciesLabels[response.pet.species]}</small></div>
@@ -93,7 +100,13 @@ export default function Responses() {
 
   return (
     <>
-      <div className="heading"><h1>Отклики</h1></div>
+      <div className="heading">
+        <h1>Отклики</h1>
+        <select className="responseFilter" aria-label="Отклики по питомцу" value={petId ?? ''} onChange={event => onPetChange(event.target.value)}>
+          <option value="">Все питомцы</option>
+          {pets.map(pet => <option key={pet.id} value={pet.id}>{pet.name}</option>)}
+        </select>
+      </div>
       {content}
       {showing && <DetailsDialog response={showing} onClose={() => setShowing(null)} />}
       {deleting && <DeleteDialog response={deleting} onDeleted={deleted} onClose={() => setDeleting(null)} />}
