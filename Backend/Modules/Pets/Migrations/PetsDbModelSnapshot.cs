@@ -252,6 +252,19 @@ namespace Backend.Modules.Pets.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Backend.Modules.Pets.TelegramSubscription", b =>
+                {
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("LastSeen")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TelegramSubscriptions", "pets");
+                });
+
             modelBuilder.Entity("Backend.Modules.Pets.AdoptionRequest", b =>
                 {
                     b.HasOne("Backend.Modules.Pets.Pet", null)

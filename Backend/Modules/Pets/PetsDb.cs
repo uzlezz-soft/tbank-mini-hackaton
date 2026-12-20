@@ -8,10 +8,12 @@ internal sealed class PetsDb(DbContextOptions<PetsDb> options) : DbContext(optio
     public DbSet<Photo> Photos => Set<Photo>();
     public DbSet<Pet> Pets => Set<Pet>();
     public DbSet<AdoptionRequest> AdoptionRequests => Set<AdoptionRequest>();
+    public DbSet<TelegramSubscription> TelegramSubscriptions => Set<TelegramSubscription>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("pets");
+        model.Entity<TelegramSubscription>().Property(s => s.Id).ValueGeneratedNever();
         model.Entity<Pet>().HasMany(p => p.Requests).WithOne().HasForeignKey(r => r.PetId);
         model.Entity<AdoptionRequest>().Property(r => r.CreatedAt).HasDefaultValueSql("now()");
         var moscow = new Shelter(Guid.Parse("bc805aa6-41bc-42b6-b150-303a70ec3cc4"), "Приют «Верный друг»", "Москва");

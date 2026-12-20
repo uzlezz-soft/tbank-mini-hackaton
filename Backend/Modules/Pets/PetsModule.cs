@@ -8,9 +8,13 @@ internal static class PetsModule
 {
     internal static Guid AccountId(this ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sub")!);
 
-    public static void AddPets(this IServiceCollection services, IConfiguration config) =>
+    public static void AddPets(this IServiceCollection services, IConfiguration config)
+    {
         services.AddDbContext<PetsDb>(o => o.UseNpgsql(config.GetConnectionString("DefaultConnection"),
             pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "pets")));
+        if (!string.IsNullOrWhiteSpace(config["TELEGRAM_BOT_TOKEN"]))
+            services.AddHostedService<TelegramBot>();
+    }
 
     public static void MapPets(this WebApplication app)
     {

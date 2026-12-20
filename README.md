@@ -44,6 +44,15 @@ Run `docker compose down` to stop the stack. The named volume retains the databa
 Postgres initialization variables only apply to an empty volume. Check for major
 version upgrades before pulling a new `postgres:latest` image with existing data.
 
+## Telegram
+
+Set `TELEGRAM_BOT_TOKEN` in the server's `.env` and recreate the backend container.
+Leave it empty to disable the bot. Run only one polling instance per token.
+In a private chat, `/start` subscribes to new pets, `/pets` lists the latest five,
+and `/stop` deletes the subscription. Buttons open the pet on https://uzlezz.net
+where visitors can apply with «Забрать домой». The bot stores chat IDs and notification
+timestamps in PostgreSQL and never receives adoption contacts.
+
 ## Accounts API
 
 Use JSON over HTTPS outside local development. Endpoints under `/api/auth`:
